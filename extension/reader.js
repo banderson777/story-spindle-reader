@@ -1,0 +1,436 @@
+(() => {
+  "use strict";
+  const demo = "At half past four, the rain stopped. “Shall we walk to the station?” she asked, folding the map into her coat pocket.";
+  const voices = { bf_emma: "Emma", bf_isabella: "Isabella", bm_george: "George", bm_lewis: "Lewis" };
+
+  function passages(text) {
+    const result = [];
+    const sentences = new Intl.Segmenter("en-GB", { granularity: "sentence" });
+    for (const line of text.split(/\r?\n/)) {
+      for (const { segment } of sentences.segment(line)) {
+        let s = segment.trim();
+        while (s.length > 300) {
+          const space = s.slice(0, 300).search(/\s+\S*$/u);
+          const cut = space > 100 ? space : /[\uD800-\uDBFF]/.test(s[299]) ? 299 : 300;
+          result.push(s.slice(0, cut));
+          s = s.slice(cut).trimStart();
+        }
+        if (s && /[\p{L}\p{N}]/u.test(s)) result.push(s);
+      }
+    }
+    return result;
+  }
+
+  const paths = {
+    play: "M6 4L20 12L6 20Z", pause: "M5 4H10V20H5ZM14 4H19V20H14Z",
+    back: "M4 5H7V19H4ZM20 5L8 12L20 19Z", next: "M20 5H17V19H20ZM4 5L16 12L4 19Z",
+    stop: "M5 5H19V19H5Z", close: "M5 6L6 5L12 11L18 5L19 6L13 12L19 18L18 19L12 13L6 19L5 18L11 12Z"
+  };
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="' + paths[name] + '"/></svg>';
+  }
+  const host = document.createElement("div");
+  const root = host.attachShadow({ mode: "closed" });
+  const $ = id => root.getElementById(id);
+  root.innerHTML = `
+    <style>
+      :host { all:initial; position:fixed; top:104px; right:24px; z-index:2147483646; color-scheme:light; }
+      * { box-sizing:border-box }
+      article { width:min(350px, calc(100vw - 36px)); max-height:calc(100vh - 122px); overflow:auto;
+        background:#fffdf8; color:#143e3c; border-radius:20px; font:14px/1.45 "Segoe UI",Arial,sans-serif;
+        box-shadow:0 10px 48px #0e322c30,0 1px 5px #143e3c26; text-align:left }
+      header,footer,.row,nav { display:flex;align-items:center;gap:12px }
+      header { background:#103f3b;color:#fffdf8;padding:15px 16px 15px 20px; cursor:move;touch-action:none;user-select:none }
+      strong { font: bold 19px Georgia,serif; flex:1;letter-spacing:-.4px }
+      button,select { font:inherit;cursor:pointer;color:inherit }
+      button { display:grid;place-items:center;border:none;border-radius:50%;background:none;width:36px;height:36px;padding:0 }
+      button:hover { background:#17696118 }
+      header button:hover { background:#ffffff1c }
+      button:disabled { opacity:.27;cursor:default }
+      :focus-visible { outline:3px solid #ed964b;outline-offset:2px }
+      section { padding:19px 21px 16px }
+      label, .meta { color:#496865;font-size:12px;font-weight:600 }
+      .meta { display:flex;justify-content:space-between }
+      #kind { letter-spacing:1.15px;text-transform:uppercase;font-size:11px }
+      #quote { font:19px/1.38 Georgia,serif;max-height:132px;overflow:auto;margin:10px 0 16px;overflow-wrap:anywhere;white-space:pre-wrap }
+      progress { display:block;width:100%;height:4px;appearance:none;border:0 }
+      progress::-webkit-progress-bar { background:#e2e9e3;border-radius:4px }
+      progress::-webkit-progress-value { background:#ce663f;border-radius:4px }
+      nav { justify-content:center;margin:15px 0;gap:18px }
+      #toggle { background:#14685d;color:white;width:54px;height:54px;box-shadow:0 4px 9px #115e5429 }
+      #toggle:hover { background:#0c5048 }
+      #toggle svg { width:26px;height:26px }
+      label { flex:1.5 }
+      label+label { flex:1 }
+      select { display:block;width:100%;margin-top:5px;border:1px solid #cddbd3;border-radius:9px;padding:8px;background:#fff;font-size:14px;font-weight:500;color:#163d3a }
+      footer { padding:12px 20px;background:#ecf3ec;font-size:12px;gap:8px }
+      footer::before { content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#277460 }
+      footer.error { background:#fce9e2;color:#862e0e }
+      footer.error::before { background:#b44c24 }
+      #guide { margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:8px }
+      #guide button { width:auto;height:auto;padding:6px 9px;color:#106959;
+        font-size:13px;font-weight:600;border-radius:7px }
+      #guide #refresh { background:#ecf3ec }
+      #guide #refresh:hover { background:#dcebe1 }
+      #guide #help { margin-left:auto }
+      #modes { display:flex;gap:4px;background:#edf2eb;padding:4px;border-radius:10px;margin-bottom:16px }
+      #modes button { font:600 12px "Segoe UI",sans-serif;flex:1;width:auto;height:31px;border-radius:7px }
+      #modes button[aria-pressed=true] { background:#15665d;color:white }
+      #modes button:disabled {cursor:default}
+      #export28{font:600 14px "Segoe UI",sans-serif;border:1px solid #a2c5b9;color:#135847;background:#edf6ef;border-radius:9px;width:100%;margin-top:6px}
+      #export28:hover{background:#dbecdf}
+      #design26 {font-size:12px;width:auto;height:28px;color:#116457;border-radius:6px}
+      #confirm26:not([hidden]) {display:block;margin-top:8px}
+      [hidden] { display:none }
+    </style>
+    <article aria-label="Story Spindle Reader">
+      <header>
+        <svg width="29" height="30" viewBox="0 0 32 32" fill="none" stroke="#ffbc88" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 13v6m6-12v18m7-22v26m7-21v16m6-11v6"/>
+        </svg>
+        <strong>Story Spindle Reader</strong>
+        <button id="close" title="Close and clear" aria-label="Close and clear"></button>
+      </header>
+      <section>
+        <div id="modes"><button aria-pressed="true" id="standard">Standard</button><button aria-pressed="false" id="strict26">Strict</button><button id="story">Storyteller</button><button id="cast">Full Cast</button></div>
+        <div class="meta"><span id="kind"></span><span id="count"></span></div>
+        <div id="quote"></div>
+        <progress id="progress" aria-label="Reading progress"></progress>
+        <nav aria-label="Playback">
+          <button id="back" title="Previous passage" aria-label="Previous passage"></button>
+          <button id="toggle"></button>
+          <button id="next" title="Next passage" aria-label="Next passage"></button>
+          <button id="stop" title="Stop and rewind" aria-label="Stop and rewind"></button>
+        </nav>
+        <div class="row">
+          <label id="stock26">English voice<select id="voice">
+            <optgroup label="UK · Original voices"><option value="bf_emma">Emma</option><option value="bf_isabella">Isabella</option>
+            <option value="bm_george">George</option><option value="bm_lewis">Lewis</option></optgroup>
+          </select></label>
+          <label id="original26" hidden>Independent voice<select id="preset26"></select></label>
+          <label>Speed<select id="speed"></select></label>
+        </div>
+        <label id="confirm26" hidden><input id="permit26" type="checkbox"> I have rights to this text and it contains no protected or private material.</label>
+        <button id="design26">Kokoro credits and source details ↗</button>
+        <button id="export28">Export audio · MP3 or WAV</button>
+        <div id="guide">
+          <button id="refresh" title="Load the current cursor position or selection">Read from here</button>
+          <button id="preview">Try a voice</button>
+          <button id="help">Help</button>
+        </div>
+      </section>
+      <footer id="status" role="status"></footer>
+    </article>`;
+  for (const name of ["back", "next", "stop", "close"]) $(name).innerHTML = icon(name);
+  for (let n = 7; n <= 15; n++) $("speed").add(new Option((n/10).toFixed(1) + "×", n/10));
+  $("speed").value = "1";
+  $("help").onclick = () => chrome.runtime.sendMessage({type:"help"});
+  $("preview").onclick = () => open(demo, "Voice preview");
+  // Preserve the editor's focus when picking up a new position with the mouse.
+  $("refresh").onmousedown = event => event.preventDefault();
+  $("refresh").onclick = readHere;
+
+  let manuscript = "", parts = [], index = 0, active = false, paused = false, finished = false;
+  for (const id of ["story","cast"]) $(id).onclick = () => {
+    reset(true);
+    draw();
+    chrome.runtime.sendMessage({type:"studio", cast:id === "cast"});
+  };
+  let isolated=false,design=null,loaded26=false;
+  const synth=globalThis.SpindleSpeech;
+  const natural=globalThis.SpindleNatural,neural=globalThis.SpindleNeural;
+  if(neural)for(const name of neural.names)$("preset26").add(new Option(name+" · Neural 2.8","net-"+name));
+  if(natural)for(const name of natural.names)$("preset26").add(new Option(name+" · 2.7","new-"+name));
+  if(synth)for(const name of synth.names)$("preset26").add(new Option(name+" · Classic",name));
+  function setStrict(on,persist=true){
+    reset(true);isolated=on;
+    $("permit26").checked=false;
+    $("standard").setAttribute("aria-pressed",String(!on));
+    $("strict26").setAttribute("aria-pressed",String(on));
+    $("story").disabled=$("cast").disabled=on;
+    $("stock26").hidden=on;$("original26").hidden=$("confirm26").hidden=!on;
+    $("design26").textContent=on?"Voice Designer 2.8 & laboratory ↗":"Kokoro credits and source details ↗";
+    if(persist)chrome.storage.local.set({reading26:on});
+    draw();
+  }
+  function selectedIndependent(){
+    const preset=$("preset26").value;
+    if(preset==="mine")return design;
+    if(preset.startsWith("net-"))return {name:preset.slice(4),values:{},direction:{},epochs:4};
+    if(preset.startsWith("new-"))return {name:preset.slice(4),values:{},direction:{}};
+    return {name:preset,values:{}};
+  }
+  $("export28").onclick=()=>{
+    reset(true);draw();
+    chrome.runtime.sendMessage({type:"export28"});
+  };
+  $("strict26").onclick=()=>setStrict(true);
+  $("standard").onclick=()=>{if(isolated)setStrict(false);$("toggle").focus();};
+  $("design26").onclick=()=>chrome.runtime.sendMessage({type:isolated?"independent26":"licensed26"});
+  $("permit26").onchange=()=>{if(!$("permit26").checked)reset(true);draw();};
+  $("preset26").onchange=()=>{reset(true);draw();};
+  let context, source, port, pending, error = "", version = 0;
+  const ready = new Map();
+  let changed = false;
+  Promise.all([chrome.storage.local.get(["voice","speed","reading26","design26"]),
+    chrome.runtime.sendMessage({type:"standardVoices"}).catch(()=>[])]).then(([{voice,speed,reading26,design26},ids]) => {
+    const groups=new Map();
+    for(const id of ids||[]){
+      if(Object.hasOwn(voices,id))continue;
+      const prefix=id.slice(0,2);
+      if(!groups.has(prefix)){
+        const group=document.createElement("optgroup");
+        group.label=(id[0]==="a"?"US":"UK")+" · "+(id[1]==="f"?"Female":"Male");
+        groups.set(prefix,group);$("voice").append(group);
+      }
+      voices[id]=id[3].toUpperCase()+id.slice(4);
+      groups.get(prefix).append(new Option(voices[id],id));
+    }
+    loaded26=true;
+    if(design26&&synth){
+      try{
+        if(design26.format==="Spindle numerical design 2.8"){
+          const d=neural.design(design26);
+          design={name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
+        }else if(design26.format==="Spindle numerical design 2.7"){
+          const d=natural.design(design26);
+          design={name:d.voice,values:d.values,direction:d.direction};
+        }else design={name:design26.voice,values:synth.voice(design26.voice,design26.values)};
+        $("preset26").add(new Option("My design","mine"));$("preset26").value="mine";
+      }catch{design=null;}
+    }
+    if(reading26)setStrict(true,false);
+    draw();
+    if (changed || active) return;
+    if (Object.hasOwn(voices, voice)) $("voice").value = voice;
+    if (Number.isInteger(speed*10) && speed >= .7 && speed <= 1.5) $("speed").value = String(speed);
+  });
+
+  function draw() {
+    const empty = !parts.length;
+    $("export28").disabled=empty||!loaded26;
+    $("toggle").disabled = empty||!loaded26||(isolated&&!$("permit26").checked);
+    $("standard").disabled=$("strict26").disabled=!loaded26;
+    $("story").disabled=$("cast").disabled=isolated||!loaded26;
+    $("preview").hidden = !empty;
+    $("progress").hidden = empty;
+    const playing = active && !paused;
+    $("toggle").title = playing ? "Pause" : paused ? "Resume" : finished ? "Replay" : "Play";
+    $("toggle").setAttribute("aria-label", $("toggle").title);
+    $("toggle").innerHTML = icon(playing ? "pause" : "play");
+    $("back").disabled = index === 0;
+    $("next").disabled = index >= parts.length - 1;
+    $("stop").disabled = empty || (!active && !index && !finished && !error);
+    $("count").textContent = empty ? "" : (index + 1) + " / " + parts.length;
+    $("progress").max = parts.length || 1;
+    $("progress").value = finished ? parts.length : index;
+    const quote = empty ? "Click in the text or highlight a passage, then choose Read from here." : parts[index];
+    if ($("quote").textContent !== quote) {
+      $("quote").textContent = quote;
+      $("quote").scrollTop = 0;
+    }
+    $("status").className = error ? "error" : "";
+    $("status").textContent = error || (paused ? "Paused" : finished ? "Reading complete" :
+      isolated ? (active?"Reading independently":"Strict · Independent speech only") :
+      source ? "Reading locally with " + voices[$("voice").value] :
+      active ? "Preparing local speech…" : "Ready · Local Kokoro speech");
+  }
+
+  function reset(disconnect) {
+    version++;
+    if (source) { source.onended = null; source.stop(); source.disconnect(); source = null; }
+    ready.clear();
+    finished = false;
+    error = "";
+    if (disconnect) {
+      active = paused = false;
+      port?.disconnect();
+      port = pending = null;
+      context?.close();
+      context = null;
+    }
+  }
+  function fail(message) {
+    reset(true);
+    error = message;
+    draw();
+  }
+  function connect() {
+    const link = port = chrome.runtime.connect({ name:"reader" });
+    link.onDisconnect.addListener(() => {
+      const reason = chrome.runtime.lastError?.message;
+      if (port === link) fail(reason || "Speech helper disconnected. Run Setup Reader.cmd.");
+    });
+    link.onMessage.addListener(async reply => {
+      if (link !== port) return;
+      if (reply.error) return fail(reply.error);
+      const job = pending;
+      if (!job) return;
+      job.blocks.push(reply.pcm);
+      if (!reply.end) return;
+      try {
+        if (job.version === version) {
+          const bytes = Uint8Array.fromBase64(job.blocks.join(""));
+          const buffer = await context.decodeAudioData(bytes.buffer);
+          if (job.version === version) ready.set(job.index, buffer);
+        }
+      } catch {
+        if (job.version === version) return fail("Could not decode the local audio.");
+      }
+      if (pending === job) { pending = null; pump(); }
+    });
+  }
+
+  // One request in flight, plus at most one upcoming decoded passage.
+  function pump() {
+    if (!active || paused) return;
+    if (!source && ready.has(index)) {
+      const clip = source = context.createBufferSource();
+      clip.buffer = ready.get(index);
+      ready.delete(index);
+      clip.connect(context.destination);
+      clip.onended = () => {
+        if (source !== clip) return;
+        clip.disconnect();
+        source = null;
+        if (index + 1 === parts.length) {
+          reset(true);
+          finished = true;
+        } else {
+          index++;
+          pump();
+        }
+        draw();
+      };
+      clip.start();
+    }
+    const want = source ? index + 1 : index;
+    if (!pending && want < parts.length && !ready.has(want)) {
+      try {
+        if(isolated){
+          if(!synth||!$("permit26").checked)return fail("Confirm the text source before independent reading.");
+          const chosen=selectedIndependent();
+          const engine=chosen.epochs?neural:chosen.direction?natural:synth;
+          const {pcm}=engine.render(parts[want],chosen.name,chosen.values,"",Number($("speed").value),chosen.direction,chosen.epochs);
+          const buffer=context.createBuffer(1,pcm.length,24000);buffer.copyToChannel(pcm,0);
+          ready.set(want,buffer);if(!source)return pump();
+          draw();return;
+        }
+        if (!port) connect();
+        pending = { index:want, version, blocks:[] };
+        port.postMessage({text:parts[want], voice:$("voice").value, speed:Number($("speed").value)});
+      } catch(e) { return fail(isolated?e.message:"Reload the document to reconnect the extension."); }
+    }
+    draw();
+  }
+
+  $("toggle").onclick = () => {
+    if (active && !paused) {
+      paused = true;
+      context.suspend();
+      return draw();
+    }
+    if (finished) index = 0;
+    error = "";
+    finished = paused = false;
+    active = true;
+    context ??= new AudioContext();
+    const audio = context;
+    audio.resume().catch(() => { if (context === audio) fail("Allow sound in Chrome, then press Play."); });
+    pump();
+  };
+  function seek(position) {
+    reset(false);
+    index = position;
+    draw();
+    pump();
+  }
+  $("back").onclick = () => seek(index - 1);
+  $("next").onclick = () => seek(index + 1);
+  $("stop").onclick = () => { reset(true); index = 0; draw(); };
+  $("voice").onchange = $("speed").onchange = () => {
+    changed = true;
+    chrome.storage.local.set({voice:$("voice").value, speed:Number($("speed").value)});
+    if (active) seek(index);
+  };
+  function closeReader() {
+    reset(true);
+    manuscript = "";
+    parts = [];
+    $("quote").textContent = "";
+    host.remove();
+  }
+  $("close").onclick = closeReader;
+  window.addEventListener("pagehide", closeReader);
+  const header = root.querySelector("header");
+  header.onpointerdown = e => {
+    if (e.target.closest("button")) return;
+    header.setPointerCapture(e.pointerId);
+    const rect = host.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    header.onpointermove = event => {
+      host.style.right = "auto";
+      host.style.left = Math.max(0, Math.min(innerWidth-rect.width, event.clientX-x)) + "px";
+      host.style.top = Math.max(0, Math.min(innerHeight-rect.height, event.clientY-y)) + "px";
+    };
+  };
+  header.onlostpointercapture = () => { header.onpointermove = null; };
+  function open(text, kind) {
+    const next = passages(text);
+    if (!next.length) return false;
+    reset(true);
+    $("permit26").checked=false;
+    parts = next;
+    manuscript = text;
+    index = 0;
+    $("kind").textContent = kind;
+    draw();
+    if (!host.isConnected) document.body.append(host);
+    return true;
+  }
+  function readHere() {
+    try {
+      const {text, kind} = captureDocs();
+      if (!open(text, kind)) throw new Error("There are no readable words here. Try another position.");
+    } catch (e) {
+      manuscript = "";
+      parts = [];
+      index = 0;
+      $("kind").textContent = "Google Docs";
+      fail(e.name === "Error" ? e.message : "Could not access the Docs editor. Reload the document and try again.");
+      if (!host.isConnected) document.body.append(host);
+    }
+  }
+  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if(message.type==="exportSource28"&&sender.url?.split("?")[0]===chrome.runtime.getURL("export28.html")){
+      try{
+        if(!loaded26||!manuscript||!host.isConnected)throw Error("Open Reader again at the desired position.");
+        const data=message.whole?captureDocs(true):{text:manuscript,kind:$("kind").textContent};
+        reply({...data,independent:isolated,voice:isolated?selectedIndependent():$("voice").value,speed:Number($("speed").value)});
+      }catch(e){reply({error:e.message});}
+      return;
+    }
+    if (message.type === "snapshot" && sender.url?.startsWith(chrome.runtime.getURL("studio.html"))) {
+      if(!loaded26||isolated){reply({error:"Return to Standard before opening a document in the cast editor."});return;}
+      try {
+        const data = message.whole ? captureDocs(true) : {text:manuscript,kind:$("kind").textContent};
+        reply({...data, id:location.pathname.match(/\/d\/([\w-]+)/)?.[1],title:document.title.replace(/ - Google Docs$/,"")});
+      } catch(e) { reply({error:e.message}); }
+    }
+    if (message.type === "open") {
+      host.style.cssText = "";
+      readHere();
+    }
+  });
+
+  // Optional compatibility with existing v1 documents. New documents need
+  // no dialog. A message cannot start audio or retrieve any text.
+  window.addEventListener("message", event => {
+    const data = event.data;
+    if (data?.type !== "story-spindle.cursor.v1" || !event.source || event.source === window ||
+        !/^https:\/\/(?:[a-z0-9-]+-)?script\.googleusercontent\.com$/.test(event.origin) ||
+        typeof data.text !== "string" || typeof data.token !== "string" ||
+        data.doc !== location.pathname.match(/\/d\/([\w-]+)/)?.[1]) return;
+    if (open(data.text, "From cursor")) event.source.postMessage(data.token, event.origin);
+  });
+})();

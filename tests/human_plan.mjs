@@ -1,0 +1,30 @@
+import {plan} from "../extension/human.js";
+import assert from "node:assert/strict";
+const cast={Lee:{},Kit:{},Narrator:{}};
+const role=l=>cast[l.speaker];
+const line=(speaker,stage="",scene=0,text="Here.")=>({chapter:0,scene,text,stage,speaker,dialogue:speaker!=="Narrator"});
+const script=[line("Lee","terrified, running"),line("Kit","interrupts"),line("Lee"),line("Kit","shocked"),
+  line("Lee"),line("Lee"),line("Lee","",1),line("Lee","",1),line("Narrator","",1,"Kit was wounded."),line("Kit","",1)];
+script.forEach((l,number)=>l.number=number);
+const settings={profile23:"talk"};
+function read(){const m=plan(script,settings,role);return script.map(l=>m.get(l));}
+const a=read();
+assert.equal(a[0].physical,"running");assert.equal(a[0].feeling,"fear");
+assert.equal(a[0].gap,-255);assert.equal(a[2].gap,839);assert.equal(a[1].feeling,"");
+assert.equal(a[2].previous,script[0]);assert.equal(a[4].previous,script[2]);
+assert.equal(a[5].previous,null);assert.equal(a[6].previous,null);
+assert.equal(a[6].feeling,"");assert.ok(a[6].intensity<a[5].intensity);
+script[5].stage="terrified";
+assert.equal(read()[6].feeling,"fear");assert.equal(read()[6].previous,null);
+script[5].stage="";
+assert.equal(a[9].physical,"injured");
+cast.Lee.humanControls={recovery:100};
+assert.ok(read()[2].intensity<a[2].intensity);
+script[2].resetHuman=true;
+assert.equal(read()[2].previous,null);assert.equal(read()[2].feeling,"");
+script[2].resetHuman=false;
+script[0].review=true;
+assert.equal(read()[2].previous,null);
+script[0].review=false;settings.continuity=false;
+assert.equal(read()[2].feeling,"");
+console.log("Role isolation, interruption, shock, memory decay, drift limits, prose cues and resets passed.");

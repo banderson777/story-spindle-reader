@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Story Spindle Reader",
+  "version": "4.8.1",
+  "description": "Read Google Docs locally, direct expressive narration, cast characters and export audiobooks.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqkdjDIxeut7Rl3iXhupuO8nhSwmKnbQypAq/4fvRDeulV0pnWTYGDLTXoqltj9OR791OkmQ2Y/kfYlf9UtktrPVge61ImaWjWkhUqWtyq/tBqUXbG3WqN8ux4w9HdLnwpq8XIm7YAG7neg+1CRyXRxMnoExYa1I9Pn2hSqmmXotMu7X34QUD4cKHhRgqwW2O3mJ6Mfs3UW5kulGa81JWMD3OZnPsNqqJRzIyXmH1QOs7JdEdqm7pM2EsETqFpecJucfcWuPgpEhqB6Hm3k5gOKa/L7fveaNlYVBwIrut3aUZ21z1pyVuIEm2hUEFKqPfFp3dx9LPWeUaFKPyv18H3wIDAQAB",
+  "permissions": ["nativeMessaging", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Read from cursor or selection" },
+  "options_page": "designer.html",
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+R" } }
+  },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "content_scripts": [{
+    "matches": ["https://docs.google.com/document/*", "https://docs.google.com/a/*/document/*"],
+    "js": ["docs.js", "english26.js", "speech26.js", "speech27.js", "neural28.js", "reader.js"],
+    "run_at": "document_idle"
+  }]
+}

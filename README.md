@@ -1,0 +1,192 @@
+# Story Spindle Reader 4.8.1 and Voice Designer 2.8
+
+> [!WARNING]
+> **STRICT RULE — Never clone a human voice from the internet. Only live, locally recorded human voices may be cloned.**
+>
+> Do not use any copyrighted or proprietary information, text, artwork, data, voices, performances or recordings. This rule protects authors, narrators, publishers, artists, performers and other rights holders. It applies to every input, including training, reference audio, scripts, testing and publication. Free access, a licence or a local copy does not override this rule. Do not use other people's personal information.
+>
+> Record only a physically present, informed speaker using a physical microphone on this computer. Get explicit documented consent for recording, cloning, modification, storage and every intended use before recording. Use spontaneous, unprotected speech without names, private details, music or bystanders. Never use a download, stream, remote call, audiobook, replay, virtual cable, imitation or third-party sample, even for a supporting clip. Never impersonate anyone. If any right, source or consent is uncertain or withdrawn, stop and do not use or distribute the material.
+>
+> A voice can identify a person. If no personal data may be processed, do not record or clone anyone. Use Independent for English speech or the isolated performance lab for synthetic syllables. This rule overrides all earlier examples and screenshots.
+
+## Export selected chapters
+
+In Google Docs, press **Alt+R** and choose **Export audio · MP3 or WAV**. Choose **Selected chapters · one file** and enter `1-3, 6` for chapters 1, 2, 3 and 6 in one MP3 or WAV. Open **Show chapter numbers and titles** to check the highlighted entries. Numbers follow the loaded list, starting at 1. An Opening, Prologue or Part heading counts as an entry, so check the list before exporting. Repeated chapters are included once in manuscript order. Use **Load whole tab** first to include chapters before the cursor.
+
+The same selection works under **Export audiobook** in Storyteller and Full Cast. Changing the range in direct export clears your previous approval.
+
+## Independent Neural Speech Laboratory · 2.8
+
+[Open Neural 2.8](extension/neural.html) · [Hear the MP3 comparison](docs/neural-2.8-demo.mp3) · [Read the export and training guide](docs/neural-2.8.md)
+
+**Save a reading** — After reloading the Chrome extension and refreshing Docs, highlight text or position the cursor, press **Alt+R** and choose **Export audio · MP3 or WAV**. Choose **Change folder** under **Save to**. The local Windows folder picker remembers your choice for Reader and independent Studio exports. **Use default folder** restores the configured default. Confirm the source and select **Export audio**. Choose a non-synced local folder for private work.
+
+**Strict** now includes Neural 2.8 with 52 controls. Its local controller learns from synthetic numerical speech plans made by Story Spindle. Natural 2.7 and Classic 2.6 remain available for synthesis without a neural network. Standard uses the existing licensed Kokoro exception. Never use a benchmark or human recording to train the independent engine.
+
+## Natural Speech & Expression · 2.7
+
+[Open the independent designer](extension/natural.html) · [Listen to the comparison](docs/natural-2.7-demo.wav) · [Read the guide](docs/natural-2.7.md)
+
+Choose **Natural 2.7** from the neural laboratory navigation. Try the original example with Reed, Fern, Flint or Wren. The new engine has 40 controls and can mix two emotions. The separate **Classic 2.6** page still runs your earlier designs.
+
+Use **Naturalness Laboratory → Tune my design** to compare three blind takes. Saving preferences is optional. The separate licensed George and Isabella benchmark supports listening and personal ratings only. Strict mode accepts no third-party speech models or recordings.
+
+## Independent Voice Engine · 2.6
+
+[Open Independent](extension/independent.html) · [Listen to the four voices](docs/independent-2.6-demo.wav) · [Guide and safeguards](docs/independent-2.6.md) · [Kokoro credits](docs/kokoro-credits.md)
+
+**Strict** generates English speech from equations. Choose **Strict** in Google Docs or **Independent engine** in the Designer. The four voices sound electronic. Commercial narration with a stock voice is a separate decision.
+
+**Narrow model exception** — The reviewed Kokoro v1.0 weights and stock voice pack are available under **Licensed Kokoro**. This exception covers only the listed files and voices. It never authorizes copying a script, collecting recordings, learning from internet voices or imitating a performer. The publisher also reports synthetic training audio from closed services. Individual performer releases remain unverified. Use Strict when complete independence from third-party training material is required.
+
+The older tools below remain available outside Strict. Prior descriptions of their operation are not a rights clearance.
+
+## Human Performance Intelligence · 2.5
+
+[Open the isolated performance lab](extension/rehearsal.html) directly in Chrome. It needs no extension, account, voice model, recording or manuscript. See [the v2.5 guide](docs/performance-2.5.md). Basis Global Emotions is excluded.
+
+
+Read a Google Doc or produce a locally narrated audiobook on Windows. No companion script, Drive API key or external speech service is required.
+
+## Upgrade
+
+1. Open `chrome://extensions`, find **Story Spindle Reader**, and click its circular **Reload** button. Verify **4.8.1**.
+2. Refresh your open Google Docs tabs. Keep this project and the registered helper together. The extension ID and native registration are unchanged from v2.
+3. Click in a body paragraph or highlight a passage. Use the extension icon or **Alt+R**. If needed, set the shortcut at `chrome://extensions/shortcuts`.
+
+### Windows setup from source
+
+Reader needs an existing local audio environment. Set `FRAMEFORGE_AUDIO_ROOT` to its folder (default `H:\Frameforge\audio`). Setup checks for `venv\Scripts\python.exe`, `kokoro-v1.0.onnx` and `voices-v1.0.bin`. See the [Kokoro credits and verification notes](docs/kokoro-credits.md). MP3 encoding requires the local FFmpeg installation. Studio integration is optional and requires a separate local Studio installation.
+
+This source checkout excludes model downloads, local settings, personal exports, voice reference files, and older screenshots and listening sessions. Historical guides and tests may refer to those local files. Features that depend on the original voice collection require those assets. The three included audio examples come from the independent numerical speech engines.
+
+For a new installation, run **Setup Reader.cmd** in this folder, then enable **Developer mode** and **Load unpacked** in Chrome. Select the **extension** folder.
+
+If Story Spindle Studio was already running during the upgrade, finish active work, restart its local server and refresh the browser. The Studio integration is installed in this workspace. See the [Voice Designer guide](docs/voice-designer.md) for voice auditions and casting.
+
+## Using another account
+
+- **Switching Google accounts in one Chrome profile** — Refresh the Docs tab. The extension is already installed for that browser profile.
+- **Another Chrome profile on the same Windows login** — Switch profiles, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select this project's **extension** folder. Pin Story Spindle Reader in the Extensions menu and refresh Docs. Press **Alt+R**. Use **Reload** if Reader already appears there.
+- **Another Windows login** — Make the project and audio models accessible to that login. Use a writable copy of the entire project for that user, with the audio installation at `H:\Frameforge\audio` or set `FRAMEFORGE_AUDIO_ROOT`. Sign into that Windows account, run **Setup Reader.cmd** from its copy and follow the Chrome steps above. Registration uses the current user's registry.
+
+Chrome profiles keep separate Reader settings, book notes and casting. Profiles on the same Windows login share local voices, recordings, accents, performances, cache and exported files by default. Chrome Sync does not install the native helper.
+
+## Professional Performance Learning
+
+Open **Voice Designer → AI Voice Actor → Professional Performance Learning**. The [v2.4 guide](docs/voice-designer.md#professional-performance-learning) covers permissions, local training, model history and blind comparisons. Start with the [original acting curriculum](docs/acting-curriculum-v2.4.csv). Learning is off by default. No performances are included in the training register.
+
+## Human Performance Engine
+
+In **Voice Designer → AI Voice Actor**, load a scene, choose **Human Conversation** under **Human Performance Engine**, then **Direct full cast**. Assign speakers and press **Play**. Choose **Off** to retain the previous workflow. Read the [v2.3 guide](docs/voice-designer.md#human-performance-engine) for the four profiles, reference transfer, engine comparison and blind listening tests.
+
+## AI Emotional Performance Critic
+
+See [the v2.2 guide](docs/voice-designer.md#ai-emotional-performance-critic) for the library, emotional timeline, review levels, local training and the 100-scene benchmark.
+
+Open **Voice Designer → AI Voice Actor**, set **Evaluation level** to **Professional**, then select **Try example → Load scene → Direct full cast**. Select a line and expand **Performance critic & takes → Compare takes**. The Standard level retains the previous critic. WavLM is installed on this PC. Only a new installation needs the optional [model setup script](Setup%20Emotional%20Critic.ps1).
+
+## AI Voice Actor
+
+Open **Voice Designer → AI Voice Actor**. Choose **Natural Actor** for a new scene, **Quick Read** for proofreading or **Director’s Cut** to review each rendered line automatically. **Classic** keeps the earlier performance workflow available.
+
+[Read the 2.1 guide](docs/voice-designer.md#emotional-intelligence-and-natural-acting) for character profiles, acting controls, interrupted dialogue, the performance critic and optional feedback.
+
+[Open the guide](docs/voice-designer.md#ai-voice-actor) for casting, timing and Studio instructions.
+
+1. Open **Voice Designer → AI Voice Actor → Try example → Load scene**. For Google Docs, open **Full Cast** from Reader with a passage selected or the cursor in the text.
+2. Select **Direct full cast**. Assign voices under **Cast**, then check **Needs review** in the performance script. The local director suggests each speaker’s delivery and pauses.
+3. Select **Time performances** to render the range. Filter the timeline by character, jump between turns, and save a JSON cue sheet or WebVTT captions alongside the matching WAV.
+
+## Voice identity and natural performance
+
+[Read the guide](docs/voice-designer.md#voice-identity-and-natural-performance).
+
+Open **Emotion & Performance Director → Voice identity & natural performance** to lock a voice, adjust ten speech controls, capture the delivery of a line or enable extra attempts. In Reader, open **Long-form voice review** to check a chapter or a whole book and regenerate only the passages you choose.
+
+## Advanced Cloning
+
+[Open the cloning guide](docs/voice-designer.md#advanced-cloning).
+
+In **Clone a voice**, record a consenting local speaker live. For an existing family, choose its verified microphone recording under **Modify a saved voice** and enable **Advanced Cloning**. Check the exact words spoken in the recording before enabling transcript guidance. Generate two or three takes, listen and save your favourite. Reader and Studio can then use the original reference for new lines. Keep the library available to both apps.
+
+## Emotion & Performance Director
+
+Open **Compare takes → Emotion & Performance Director**. Blend emotions, set a transition or choose **Suggest from context**. Save a named interpretation in **Shared performances** for Reader and Studio. [Read the v1.7 guide](docs/voice-designer.md#emotion--performance-director).
+
+## Voice quality
+
+Under **Compare takes**, select **Original**, **High Fidelity** or **Character**. Start with High Fidelity for clearer regional dialogue. Enter a sentence and hear the original **George** or **Isabella** on that line. [Read the quality guide](docs/voice-designer.md#voice-quality).
+
+Reader and Studio pass Regional speaking speed to Kokoro directly. Choose **WAV · 48 kHz / 24-bit** to export a production copy in Reader, or download a selected take in Designer. The existing local models and libraries are sufficient.
+
+## Regional pronunciation
+
+Studio can now [generate new dialogue with a Regional voice](docs/voice-designer.md#regional-dialogue-in-story-spindle-studio). In **Sound studio → Character voice**, cast a shared Regional take or use **Load accents** with a Kokoro speaker or character recording. Recast any previously imported audio-only take once to bring its original map into Studio.
+
+Open **Accent library → Learn English pronunciation**. Add a recording, review the [English pronunciation map](docs/voice-designer.md#regional-pronunciation), then audition the same character with and without the map. **Regional** uses local phoneme synthesis and, for custom voices, tone conversion. **Classic** keeps the previous expressive workflow.
+
+The models are installed on this PC. For a new machine, run **Setup Accent Transfer.cmd** once after setting up Reader, or copy the verified `AccentTransfer` model folder into the audio installation. This optional setup downloads about 574 MB. Capture, analysis and rendering work offline.
+
+## Accent library
+
+Open **Voice Designer → Accent library** to [capture speech, review an accent and audition it on a character](docs/voice-designer.md#capture-and-apply-an-accent). The local library is shared by both apps. Accent profiles give the speech model editable directions, with optional listening excerpts kept separately.
+
+## Choose a mode
+
+Open **Voice Designer → International voices** to [browse the collection](docs/voice-designer.md#international-voices). **Add & modify** creates a local voice family. Choose **Analyze voice** for slider estimates and optional accent suggestions. Acoustic profiling works without Ollama.
+
+| Mode | What you hear | When to use it |
+| --- | --- | --- |
+| Standard | 20 US and 8 UK Kokoro voices on CPU | Instant proofreading from the cursor or a selection |
+| Storyteller | One VoxCPM2 narrator performs every passage | Expressive narration with scene-specific delivery |
+| Full Cast | Separate narrator and character voices | Dialogue, casting and audiobook production |
+
+**Standard** keeps the original four British voices first. Use **English voice** to switch speakers. Playback supports 0.7×–1.5× speed, pause, skip and rewind. Drag the green header to reposition the panel. To pick up edits, click in Docs and press **Read from here**. To return to Standard from the studio, stop playback and switch back to your document tab.
+
+## Make an audiobook
+
+1. Choose **Storyteller** or **Full Cast**. The new studio tab receives the same cursor or selection snapshot. For an entire book, click **Load whole tab**. This selects all in the original Docs editor and can move the cursor to the beginning. If a manuscript spans multiple Docs tabs, open one combined UTF-8 TXT or Markdown file instead. You can also start from the quick-start page’s studio link.
+2. Choose a narrator and delivery style. **Custom** accepts written direction. Expression ranges from neutral to dramatic. For expressive voices, retain VoxCPM2 and **Direct scenes with local Gemma AI**. Start with a few lines. A cold start and the first chapter can take several minutes.
+3. **Analyze manuscript** directs every loaded chapter, including those before the current reading position. For quicker playback, press Play directly. Automatic direction starts with the current chapter and advances chapter by chapter. Untick automatic direction to use the stored notes and your own cues. **Kokoro draft** skips expressive direction and substitutes standard presets for custom voices.
+4. In **Full Cast**, check the character count and assign voices. Expand character names to edit profiles or aliases, merge entries or remove false positives. Add missing characters manually. The narrator is separate. AI profiles and attributions are estimates. Check the **Needs review** filter and the other dialogue too. Change the speaker dropdown or delivery note for any passage. Those corrections take priority on subsequent analysis of the same scene.
+5. Click a passage or choose a chapter and press **Play**. The studio prepares the next line while the current one plays. Pause and resume with the same control. Stop waits for an in-flight inference to finish. Use the arrows while stopped. Audio generation can be slower than real time. Cached lines play back faster.
+6. Choose **Selected chapters · one file** for a range such as `1-3, 6`, **Current chapter**, **All loaded chapters** or **Separate file per chapter**. Select MP3 or WAV. The range is independent of playback position. Files go to the selected folder with unique names. The default is `%USERPROFILE%\Music\Story Spindle Reader`. The exporter assembles mono 24 kHz PCM on disk and converts MP3 at 128, 192 or 320 kbps. Keep temporary disk space free, roughly 173 MB per hour for the WAV plus output space. Use chapter exports for very long books.
+
+## Voices and Story Spindle Studio
+
+The expressive engine uses a short Kokoro sample as a reference for each built-in voice. Its performance and accent can vary. **Classic storyteller** follows the selected voice on new books. Existing book styles are preserved. If a saved book still has **Classic British storyteller** selected, change the style to **Classic storyteller** to follow its international cast.
+
+- **Open Voice Designer** to shape a preset, [record a consenting speaker live](docs/voice-designer.md#clone-a-voice), or modify a saved voice with 24 controls. Compare up to three auditions with an unmodified clone and save variations in a shared voice family. **Quick audition from text** retains the earlier single-take workflow. **Design from description** in a character row also accepts an individual description.
+- **Refresh Studio voices** reads character voice assets and character direction from the local Studio film bible. It checks `H:\Frameforge\studio` and the sibling Studio project’s `.frameforge` folder. Set `STORY_SPINDLE_DATA` to specify a different primary data folder. Only use verified local microphone captures for human cloning.
+- In Studio, choose **Sound studio → Dialogue**, select a character, then choose **Load library** and **Preview**. Use **Cast for** to save a project copy for that character. With no character selected, the recording can be added to the media library. Reader can run without Studio.
+
+## Local processing and storage
+
+Chrome temporarily asks the editor for a plain-text copy in memory. The system clipboard is untouched. The extension stores Standard preferences and studio settings, cast profiles, aliases, analysis and manual corrections in Chrome local storage. Book identity uses the Google document ID or local filename. Use distinct filenames for different local books. Scene notes are matched by the hash of the passage group. Changes can invalidate corrections for that group. Reopen changed text and run analysis again. Previously seen characters stay available until you remove them. **Forget book settings** removes this book’s settings and notes.
+
+The studio sends bounded groups of numbered passages to the local Ollama API. AI output supplies metadata, never replacement manuscript text. The extension releases its Gemma model before loading VoxCPM2. One reader studio holds the GPU at a time. Stop and close the other studio or let its two-minute idle timer release the model. Keep external GPU workloads in mind on an 8 GB card.
+
+Generated line audio is cached under `%LOCALAPPDATA%\StorySpindleReader\Cache` with a soft 1.5 GB limit. **Clear rendered audio** removes the shared cache. Saved references live in the adjacent **Voices** folder. These files and exports can contain your manuscript or voice recordings. They remain until deleted separately. No external AI endpoint is configured.
+
+## Requirements and limits
+
+- Standard uses `H:\Frameforge\audio\venv\Scripts\python.exe` with kokoro-onnx, `kokoro-v1.0.onnx` and `voices-v1.0.bin`. Expressive mode additionally uses `voice-env\Scripts\python.exe` with VoxCPM2, PyTorch and soundfile, the local `VoxCPM2` model folder, and FFmpeg on PATH. Set the Windows user environment variable `FRAMEFORGE_AUDIO_ROOT` for a different audio folder and restart Chrome.
+- Automatic analysis requires Ollama with `gemma4:e4b` at `127.0.0.1:11434`. To troubleshoot, check `ollama list` and that Ollama is running. Keep the local drive connected. Close and reopen the studio tab if the helper disconnects.
+- Text capture depends on Docs editor behaviour and copy permissions. Tables can limit selections. Comments, published previews, image-only material and other document tabs are outside automatic capture. A heading such as “Chapter One”, “Part 2”, “Prologue”, “Epilogue” or a Markdown heading starts a new chapter. Conventional curly or straight quoted dialogue works best. Unquoted dialogue, nested quotations and speaker changes across scene boundaries may need correction.
+- Uninstall the extension in Chrome. To unregister before moving or removing the project run `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\native\register.ps1 -Remove` in this folder. The helper uses the per-user registry entry `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.storyspindle.reader`. The Studio installation is independent.
+
+## Verification
+
+Run these commands from the project root with Node.js and Playwright’s Chrome for Testing available. Hardware tests require the local model installations. The Chrome tests use an isolated profile, local fixtures and the registered native host. The final two commands exercise real inference and can take several minutes.
+
+```powershell
+node tests/book.mjs
+node tests/legacy.cjs
+& 'H:\Frameforge\audio\venv\Scripts\python.exe' -B tests/native.py
+node tests/chrome.cjs
+& 'H:\Frameforge\audio\venv\Scripts\python.exe' -B tests/production.py
+node tests/audiobook.cjs
+& 'H:\Frameforge\audio\venv\Scripts\python.exe' -B tests/designer.py --render
+node tests/designer.cjs --render
+```

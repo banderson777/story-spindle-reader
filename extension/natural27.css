@@ -1,0 +1,26 @@
+[hidden]{display:none!important}
+.jump{color:#076251;font-size:14px;font-weight:650;text-underline-offset:4px}
+.directions,#ratings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.directions label{margin:6px 0}
+#controls details:last-child{border:1px solid #c6ddcf;background:#f1f6ef;border-radius:12px;padding:0 14px 6px}
+#controls details:last-child summary{color:#025c4d}
+#controls details:last-child label{margin:20px 0 12px}
+.rangeEnds{display:flex;justify-content:space-between;font:12px "Segoe UI",sans-serif;color:#506d62}
+#effects>div{display:grid;grid-template-columns:minmax(75px,1.3fr) 1fr 1fr;align-items:center;gap:5px;font-size:13px}
+#effects>div:first-child{font-size:12px;font-weight:600}
+#effects input{min-width:0;border:1px solid #b5cdc2;border-radius:6px;padding:6px;margin:3px 0}
+#modeNote,#saved{font-size:13px;color:#46615a}#lab{scroll-margin-top:14px}
+#lab h2{font-size:32px}#lab h3{font:22px Georgia;margin:15px 0 6px}
+#labStatus{color:#06594c;font-weight:600}
+#listen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:9px}
+#listen button{text-align:left;padding:16px;background:#edf4ed;display:flex;flex-direction:column;gap:8px}
+#listen button:hover{background:#deebe1}#listen button[aria-pressed=true]{background:#134f46;color:white;border-color:#134f46}
+#listen strong{font-weight:500;font-size:13px}#listen span{font:22px Georgia}
+#listen em{font:12px/1.5 "Segoe UI",sans-serif}
+#ratings{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;margin:10px 0}
+#ratings label{margin:0;font-size:13px}
+#memory,#judge{border-top:1px solid var(--border);margin-top:20px}
+#phrasing span{display:inline-block;background:#ebf3ea;color:#17473b;border-radius:6px;padding:4px 9px;margin:3px 4px 0 0;font-size:13px}
+#phrasing:not(:empty):before{content:"Emotion and focus by phrase";display:block;font-weight:600;font-size:13px;margin-top:10px}
+@media(max-width:680px){#ratings{grid-template-columns:1fr 1fr}.directions{column-gap:9px}h1{font-size:32px}#listen button{padding:12px}#lab h2{font-size:27px}}
+@media(max-width:420px){.directions{grid-template-columns:1fr}#effects>div{font-size:12px}}

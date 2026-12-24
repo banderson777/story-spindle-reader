@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The last train · Listening test</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ee;color:#173f39;font:16px/1.5 system-ui;margin:0}
+main{width:min(92%,860px);margin:40px auto 80px}h1,h2,blockquote{font:normal 48px/1.15 Georgia;margin:14px 0}small{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.11em;color:#974324}
+section{background:white;border:1px solid #d9ded6;border-radius:18px;padding:clamp(16px,3vw,28px);margin:20px 0}
+h2{font-size:26px}blockquote{font-size:clamp(24px,5vw,35px);margin:13px 0 20px}
+header{padding:25px;border-radius:16px;background:#113f39;color:#fff}header small{color:#ffd0a5}
+button{font:600 15px system-ui;color:#15564d;padding:13px 16px;background:white;border:1px solid #acc8bf;border-radius:10px;cursor:pointer}
+button[aria-pressed=true],button:hover,.primary{background:#166759;color:white;border-color:#166759}
+.primary:hover{background:#0d473d}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#takes button{flex:1;min-width:90px}
+audio{width:100%;height:40px;margin:18px 0 0}
+#scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+#scores div{background:#eff4ef;border-radius:10px;padding:10px;font-size:14px}b{display:block;font:26px Georgia;margin:6px 0}
+footer,p{color:#506761}p{margin:10px 0 16px}footer{font-size:14px}
+#bars{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;font-size:14px}
+i{display:block;height:8px;background:#14685d;border-radius:5px;margin:4px 0}i+i{background:#b56137}
+#results{border-top:4px solid #c97b50}
+@media(max-width:480px){h1{font-size:35px}header{padding:15px}button{padding:10px}#bars{grid-template-columns:93px 1fr 54px}}
+</style><main>
+<small>Story Spindle · Voice Designer 2.2</small><h1>Which take reassures Ellis?</h1>
+<p>Mara heard a noise at the station. Ellis is frightened. She recognises the sound and wants to put him at ease. Listen for a quiet release of tension.</p>
+<header><small>The last train &nbsp; / &nbsp; Mara</small>
+<blockquote>“It’s only the last train.”</blockquote>
+<div id="takes" class="row"></div><audio controls></audio></header>
+<section><div class="row"><strong id="now">Listen to the three readings</strong>
+<button class="primary" id="reveal">Show critic’s choice</button></div></section>
+<section id="results" hidden><small>Professional review</small>
+<h2 id="verdict"></h2><p id="details"></p>
+<div id="scores"></div>
+<h2>Emotional delivery</h2>
+<p>Measured in green, intended in rust. The values below are estimates on a 0–100 scale.</p>
+<div id="bars"></div>
+<p id="warning"></p>
+</section>
+<footer>Three local VoxCPM2 performances from the 2.1 recording session, assessed against the same brief with the 2.2 critic and Mara’s earlier line. The order is randomised each time you open the file. Nothing is saved or transmitted. Use Train my critic in Voice Designer to record preferences.</footer>
+</main>
+<script>
+const reports=REPORTS_JSON,clips=AUDIOS_JSON;
+const $=id=>document.getElementById(id),audio=document.querySelector("audio"),order=[0,1,2];
+for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+const topTake=reports.reduce((best,r,i)=>reports[best].score>=r.score?best:i,0);
+const name=i=>"Take "+"ABC"[order.indexOf(i)];
+let playing=order[0];
+function el(parent,tag,value=""){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
+function show(){
+ const r=reports[playing];$("now").textContent="Selected · "+name(playing);
+ document.querySelectorAll("#takes button").forEach((b,i)=>b.setAttribute("aria-pressed",order[i]===playing));
+ $("verdict").textContent="Recommended · "+name(topTake)+" ("+reports[topTake].score+"/100)";
+ $("details").textContent=name(playing)+" is the original Take "+(playing+1)+". Overall score "+r.score+"/100. Emotional confidence is "+r.confidence+".";
+ $("scores").replaceChildren();
+ for(const [k,v] of Object.entries(r.panel))el(el($("scores"),"div",k),"b",v);
+ $("bars").replaceChildren();
+ ["Energy","Assertiveness","Positivity"].forEach((k,i)=>{
+  const a=Math.round(100*r.vad[i]),b=Math.round(r.trace.reduce((s,t)=>s+t[i+4],0)/r.trace.length);
+  el($("bars"),"span",k);const bar=el($("bars"),"div");
+  for(const n of [a,b])el(bar,"i").style.width=n+"%";
+  el($("bars"),"span",a+" / "+b);
+ });
+ $("warning").textContent=r.notes.join(" ")+" A high overall score can reflect clarity and voice quality even when emotion is uncertain.";
+}
+for(const i of order)el($("takes"),"button","▶ "+name(i)).onclick=()=>{playing=i;audio.src="data:audio/wav;base64,"+clips[i];audio.play();show()};
+audio.src="data:audio/wav;base64,"+clips[playing];show();
+$("reveal").onclick=()=>{$("results").hidden=!$("results").hidden;$("reveal").textContent=$("results").hidden?"Show critic’s choice":"Hide scores";};
+</script></html>

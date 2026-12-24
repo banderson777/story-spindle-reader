@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src 'self';base-uri 'none';form-action 'none'">
+<title>Story Spindle · Export audio</title>
+<link rel="stylesheet" href="workbench26.css"><link rel="stylesheet" href="neural28.css">
+<script src="register26.js" defer></script><script src="wave26.js" defer></script>
+<script src="english26.js" defer></script><script src="speech26.js" defer></script>
+<script src="speech27.js" defer></script><script src="neural28.js" defer></script>
+<script type="module" src="export28.js"></script>
+<body><header><div><b>Story Spindle</b><span>Reader &nbsp; / &nbsp; 4.8</span><strong>LOCAL AUDIO EXPORT</strong></div></header>
+<main class="export28"><div class="bar"><h1>Export audio</h1><a href="neural.html" target="_blank" rel="noopener">Voice Designer ↗</a></div>
+<p class="intro" id="summary">Reading the current Reader selection…</p>
+<section id="manuscript" hidden><label for="input28">Original English script</label>
+<textarea id="input28" rows="5" spellcheck="false" placeholder="Type or paste a passage. Use a new line for each speaker, such as Fern: Are you there?"></textarea>
+<button id="use28">Load text</button></section>
+<section><small>01 &nbsp; Passage</small>
+<div class="bar"><h2 id="kind">Google Docs</h2><button id="whole" disabled>Load whole tab</button></div>
+<p id="hint">Whole tab can move your cursor to the start. For a different selection or cursor position, use Read from here and open Export audio again.</p>
+<div id="extract"></div>
+<div class="pair"><label>Range<select id="range"><option value="all">All loaded text</option><option value="chapter">One chapter</option><option value="custom">Selected chapters · one file</option><option value="split">Separate file per chapter</option></select></label>
+<label id="chapterLabel" hidden>Chapter<select id="chapter"></select></label></div>
+<div id="chapterRanges" hidden>
+<label for="chapterList">Chapter numbers</label>
+<input id="chapterList" type="text" maxlength="500" placeholder="1-3, 6" autocomplete="off" spellcheck="false" aria-describedby="chapterInfo">
+<p id="chapterInfo" role="status"></p>
+<details><summary>Show chapter numbers and titles</summary><ol id="chapterNumbers"></ol></details>
+</div>
+<p id="length"></p>
+</section>
+<section><small>02 &nbsp; Voices</small><div class="pair"><label>Narrator<select id="narrator"></select></label><label>Reading speed<select id="speed"></select></label></div>
+<label class="file" id="profileLabel" hidden>Add a numerical design for casting<input type="file" id="import28" accept=".json"></label>
+<div id="designNote" role="status"></div>
+<label class="confirm"><input type="checkbox" id="cast"> Assign separate voices to dialogue</label>
+<div hidden id="roles"></div><p id="policy"></p>
+</section>
+<section><small>03 &nbsp; Save to</small>
+<div id="destination" role="status">Checking folder…</div>
+<div class="buttons"><button id="choose">Change folder</button><button id="default" class="link">Use default folder</button></div>
+<p>This location is remembered for Reader and independent Studio exports on this Windows account. Choose a non-synced local folder for private work.</p>
+<div class="pair"><label>Filename prefix<input id="name" maxlength="60" value="Reading" spellcheck="false"></label>
+<label>Format<select id="format"><option value="mp3-128">MP3 · 128 kbps</option><option value="mp3-192">MP3 · 192 kbps</option><option value="mp3-320">MP3 · 320 kbps</option><option value="wav">WAV · 24 kHz</option><option value="master">WAV · 48 kHz / 24-bit</option></select></label></div>
+<label class="confirm"><input id="approve" type="checkbox"><span>I have reviewed the source, voices and folder. I have the rights to this original unprotected text and approve this export. It contains no private material, protected performances or impersonation.</span></label>
+<div class="buttons"><button id="save" disabled class="primary">Export audio</button><button id="cancel" hidden>Cancel</button></div>
+<progress id="progress28" hidden></progress><div id="status" role="status"></div><div id="results"></div>
+</section></main></body></html>

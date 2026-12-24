@@ -1,0 +1,261 @@
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path"),os=require("node:os");
+const {spawn}=require("node:child_process");
+const {once}=require("node:events");
+const {pathToFileURL}=require("node:url");
+const home=fs.mkdtempSync(path.join(os.tmpdir(),"spindle28-"));
+const env={...process.env,STORY_READER_EXPORTS:home,STORY_READER_HOME:home,STORY_SPINDLE_DATA:path.join(home,"movie")};
+const py=path.join(process.env.USERPROFILE,".cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe");
+const out=path.resolve(".test-output/performance28");
+fs.mkdirSync(out,{recursive:true});
+const ext=path.resolve("extension"),endpoint="chrome-extension://hbenipmjlicigogaplhbikijghdnaobi/";
+const errors=[];
+let server,ctx;
+const crypto=require("node:crypto");
+async function save(p,button){
+  const event=p.waitForEvent("download");
+  await p.click("#"+button);
+  return fs.readFileSync(await (await event).path());
+}
+async function wait(p){
+  await p.waitForFunction(()=>document.querySelector("#status.error")||!document.querySelector("#play").disabled);
+  assert.ok(await p.isEnabled("#play"),await p.innerText("#status"));
+}
+
+let design;
+async function test(url,licensed=false){
+  const p=await ctx.newPage(),requests=[];
+  p.setDefaultTimeout(18000);
+  p.on("request",r=>requests.push(r.url()));
+  await p.goto(url+(licensed?"compare27":"neural")+".html");
+  const $=s=>p.locator(s);
+  const heard=async n=>{
+    await p.waitForFunction(()=>document.querySelector("#listen button")||document.querySelector("#labStatus").textContent.includes("Error"),null,{timeout:60000}).catch(async e=>{throw Error(e.message+await p.innerText("#labStatus"));});
+    assert.equal(await $("#listen button").count(),n);
+    assert.ok(await p.isDisabled("#reveal"));
+    for(let i=0;i<n;i++){
+      const b=$("#listen button").nth(i);await b.click();
+      await b.locator("strong",{hasText:"Heard"}).waitFor();
+      if(!i)await $("#ratings select").first().selectOption("4");
+    }
+    await p.click("#reveal");
+    const score=JSON.parse(await save(p,"scorecard"));
+    assert.equal(score.results[0].scores.Clarity,4);
+    assert.equal(score.results.length,n);
+    return score;
+  };
+  await p.fill("#words","Hello.");
+  if(licensed){
+    assert.equal(await $("#memory").count(),0);
+    await p.setInputFiles("#profile",{name:"mine.json",mimeType:"application/json",buffer:design});
+    await p.waitForFunction(()=>document.getElementById("loaded").textContent.includes("ready"));
+    await p.check("#consent");await p.click("#prepare");
+    const report=await heard(7);
+    for(const s of ["George","Isabella"]){
+      const r=report.results.find(t=>t.name===s);assert.ok(r&&!r.metrics);
+    }
+    assert.ok(!JSON.stringify(report).includes("Hello."));
+    assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.includes("tuning")).length),0);
+  }else{
+    assert.equal(await $("#controls input").count(),52);
+    assert.equal(await $("#effects input").count(),20);
+    assert.ok(await p.isDisabled("#prepare"));assert.ok(await p.isDisabled("#render"));
+    const old=await p.evaluate(()=>({format:"Spindle numerical design 2.6",voice:"Fern",values:SpindleSpeech.voice("Fern")}));
+    await p.setInputFiles("#loadDesign",{name:"old.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(old))});
+    await p.waitForFunction(()=>document.getElementById("voice").value==="Fern");
+    await p.click("#train28");await p.waitForFunction(()=>document.querySelector("#epoch").textContent.startsWith("8 passes"));
+    const proof=JSON.parse(await save(p,"proof28"));
+    assert.ok(proof.error<proof.initialError&&proof.humanRecordings===0);
+    await p.click("#rollback28");assert.match(await p.innerText("#epoch"),/4 passes/);
+    await p.click("#clear28");
+    await p.selectOption("#lead","Joy");await p.selectOption("#shade","Relief");await p.fill("#blend","30");
+    design=await save(p,"saveDesign");
+    assert.equal(Object.keys(JSON.parse(design).values).length,52);
+    await p.click("#reset");
+    await p.setInputFiles("#loadDesign",{name:"new.json",mimeType:"application/json",buffer:design});
+    await p.waitForFunction(()=>document.getElementById("lead").value==="Joy");
+    await p.check("#consent");await p.click("#render");await wait(p);
+    await p.check("#release");const report=JSON.parse(await save(p,"report")),wav=await save(p,"wav");
+    assert.equal(report.direction.blend,30);assert.equal(report.version,"2.8.0");
+    assert.equal(report.pcmSha256,crypto.createHash("sha256").update(wav.subarray(44,44+wav.readUInt32LE(40))).digest("hex"));
+    assert.match(await p.innerText("#phrasing"),/Joy/);assert.equal(report.models[0].trainingFrames,8192);
+    if(url===endpoint){
+      await p.click("#reader26");
+      await p.waitForFunction(()=>document.querySelector("#profileNote").textContent.startsWith("Design saved"));
+      await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:path.join(out,"workspace.png")});
+    }
+    await p.click("#prepare");await heard(3);
+    await p.check("#remember");await p.click("#prefer");
+    assert.ok(await p.isEnabled("#applyPref"));assert.ok(await p.isDisabled("#wav"));
+    const pref=await p.evaluate(()=>JSON.parse(localStorage.getItem("spindle.28.tuning.Fern.Joy")));
+    assert.equal(Object.keys(pref.values).length,12);assert.deepEqual(Object.keys(pref).sort(),["count","values","weights"]);
+    await p.click("#applyPref");await p.click("#forget");assert.ok(await p.isDisabled("#applyPref"));
+    await p.selectOption("#session","natural");await p.click("#prepare");await heard(2);
+    if(url===endpoint){
+      await $("#lab").screenshot({path:path.join(out,"lab.png")});
+      await p.selectOption("#session","voices");await p.click("#prepare");await heard(5);
+    }
+    assert.ok(requests.every(u=>u.startsWith(url)&&!u.includes("kokoro")),requests.join(","));
+    assert.equal(await p.evaluate(()=>typeof SpindleKokoro),"undefined");
+  }
+  await p.fill("#words","Changed");assert.equal(await $("#listen button").count(),0);
+  assert.ok(await p.isDisabled("#prepare"));assert.ok(!await p.isChecked("#consent"));
+  await p.setViewportSize({width:375,height:800});
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log("Passed",url.split(":")[0],licensed?"benchmark":"strict");
+  await p.close();
+}
+async function saveAudio(x,number){
+  assert.ok(await x.isDisabled("#save"));await x.check("#approve");await x.click("#save");
+  await x.waitForFunction(()=>/Export complete/.test(document.querySelector("#status").textContent)||document.querySelector("#status.error"),null,{timeout:60000});
+  assert.match(await x.innerText("#status"),/Export complete/);
+  const files=await x.locator("#results p").allTextContents();assert.equal(files.length,number);
+  for(const file of files){
+    assert.ok(fs.statSync(file).size>500);
+    assert.ok(fs.existsSync(file.replace(/\.(wav|mp3)$/,".credits.txt")));
+  }
+  return files;
+}
+async function docs(){
+  const fixture=fs.readFileSync("tests/editor.html","utf8").replace("Last passage.",'Last passage.\\r\\nChapter Two\\r\\n“Hello.” Fern said.'),context=ctx;
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    // Only synthetic documents, with the real extension and its registered speech host.
+    await context.route(/^https:\/\/docs[.]google[.]com/,route=>{
+      const url = new URL(route.request().url());
+      if(url.hostname === "docs.google.com") return route.fulfill({contentType:"text/html",
+        body:fixture});
+      return route.abort();
+    });
+    await page.goto("https://docs.google.com/document/d/sample/edit");
+    await page.bringToFront();
+    const open = () => context.serviceWorkers()[0].evaluate(async()=>{
+      const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
+      await chrome.tabs.sendMessage(tab.id,{type:"open"});
+    });
+    const tree = async()=> (await cdp.send("Accessibility.getFullAXTree")).nodes.map(n=>n.name?.value).filter(Boolean).join("|");
+    async function waitFor(text) {
+      const until=Date.now()+24000;
+      while (Date.now()<until) {
+        const s=await tree();
+        if (s.includes(text)) return;
+        if (/Run Setup|could not|Could not/.test(s)) throw new Error(s);
+        await page.waitForTimeout(100);
+      }
+      throw new Error("Waiting for "+text+" in "+await tree());
+    }
+    async function click(name) {
+      const nodes=(await cdp.send("Accessibility.getFullAXTree")).nodes;
+      const n=nodes.find(n=>n.name?.value===name && ["button","combobox","checkbox"].includes(n.role.value));
+      assert.ok(n,"Missing "+name+" in "+await tree());
+      const {model:{content:b}}=await cdp.send("DOM.getBoxModel",{backendNodeId:n.backendDOMNodeId});
+      await page.mouse.click((b[0]+b[4])/2,(b[1]+b[5])/2);
+    }
+  await page.evaluate(()=>setCursor(9));await open();await waitFor("A quiet train");await waitFor("My design");
+  const all=(await cdp.send("Accessibility.getFullAXTree")).nodes;
+  const check=all.find(n=>n.role.value==="checkbox"&&n.name.value.includes("rights"));
+  assert.ok(check,await tree());await click(check.name.value);await click("Play");await waitFor("Reading independently");
+  await click("Pause");await waitFor("Paused");
+  async function launch(){
+    const opened=ctx.waitForEvent("page");await click("Export audio · MP3 or WAV");
+    const x=await opened;x.setDefaultTimeout(25000);
+    await x.bringToFront();await x.waitForFunction(()=>document.querySelector("#status")?.textContent.length>0);
+    assert.ok(!await x.locator("#status.error").count(),await x.innerText("#status"));
+    assert.match(await x.innerText("#destination"),/spindle28-/i);
+    return x;
+  }
+  let x=await launch();
+  assert.ok(!(await x.innerText("#extract")).includes("Skip me"));
+  assert.match(await x.innerText("#summary"),/Strict/);
+  assert.match(await x.locator("#narrator option").first().innerText(),/2.8/);
+  await x.click("#whole");await x.waitForFunction(()=>document.querySelector("#extract").textContent.includes("Skip me"));
+  await x.selectOption("#range","custom");
+  await x.fill("#chapterList","2");
+  assert.match(await x.innerText("#extract"),/Chapter Two/);
+  assert.ok(!(await x.innerText("#extract")).includes("Skip me"));
+  await x.check("#approve");await x.fill("#chapterList","3-1");
+  assert.ok(await x.isDisabled("#approve")&&await x.isDisabled("#save"));
+  assert.equal(await x.innerText("#extract"),"");
+  await x.selectOption("#range","chapter");await x.selectOption("#chapter","1");
+  assert.match(await x.innerText("#extract"),/Chapter Two/);
+  await x.selectOption("#format","wav");await saveAudio(x,1);
+  await x.selectOption("#format","mp3-128");await x.selectOption("#range","split");await x.check("#cast");
+  assert.ok(await x.isHidden("#chapter"));
+  await x.locator("#roles select").first().selectOption("2.8/Wren");
+  await x.screenshot({path:path.join(out,"export.png"),fullPage:true});
+  const files=await saveAudio(x,2);
+  assert.match(fs.readFileSync(files[1].replace(".mp3",".credits.txt"),"utf8"),/Wren/);
+  await x.close();await page.bringToFront();
+  await click("Standard");await waitFor("Local Kokoro speech");
+  await page.evaluate(()=>setCursor(0,7));await open();await waitFor("SELECTION");
+  x=await launch();assert.match(await x.innerText("#summary"),/Kokoro/);
+  await x.selectOption("#format","mp3-192");
+  const stock=(await saveAudio(x,1))[0];assert.match(fs.readFileSync(stock.replace(".mp3",".credits.txt"),"utf8"),/SIWIS/);
+  await x.close();
+  console.log("Passed Docs selection, whole-tab, chapter files, cast, strict and licensed MP3 and credits.");
+  await page.close();console.log("Passed strict cursor, saved design, consent, playback and return to Standard.");
+}
+(async()=>{
+  ctx=await chromium.launchPersistentContext("",{env,channel:"chromium",headless:true,viewport:{width:1260,height:890},
+    args:["--disable-extensions-except="+ext,"--load-extension="+ext,"--disable-background-networking"]});
+  ctx.on("page",p=>{p.on("pageerror",e=>{console.error(e.message);errors.push(e.message);});
+    p.on("console",m=>{if(m.type()==="error")console.log(m.location().url,m.text().slice(0,210));});});
+  await ctx.setOffline(true);
+  if(process.argv.includes("--exports")){
+    const p=await ctx.newPage();await p.goto(endpoint+"neural.html");
+    await p.click("#reader26");await p.waitForFunction(()=>document.querySelector("#profileNote").textContent.startsWith("Design saved"));
+    await p.close();
+  }else await test(endpoint);
+
+  await ctx.setOffline(false);
+  server=spawn(py,["-B","-u","-m","studio.server","--port","0","--data",env.STORY_SPINDLE_DATA],
+    {cwd:path.resolve("../Local Image and Video Generation"),env,windowsHide:true,stdio:["ignore","pipe","ignore"]});
+  const [line]=await once(server.stdout,"data");
+  const site=line.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0]+"/";
+  await docs();
+  const local=await ctx.newPage();
+  await local.goto(site+"export28.html");
+  await local.waitForFunction(()=>document.querySelector("#status")?.textContent.length>0);
+  assert.match(await local.innerText("#destination"),/spindle28-/i);
+  await local.fill("#input28","Fern: Hello.\nReed: Can you hear the river?");
+  await local.click("#use28");await local.check("#cast");
+  await local.locator("#roles select").first().selectOption("2.8/Wren");
+  await local.check("#approve");await local.click("#save");
+  await local.waitForFunction(()=>/Export complete/.test(document.querySelector("#status").textContent)||document.querySelector("#status.error"));
+  assert.match(await local.innerText("#status"),/Export complete/);
+  assert.ok(fs.existsSync(await local.locator("#results p").innerText()));
+  console.log("Studio HTTP cast MP3 passed.");
+  const script=["Oak.","Pine.","Birch.","Ash.","Fir.","Elm."].map((word,i)=>["Chapter "+(i+1),word]);
+  await local.fill("#input28",script.flat().join("\n"));
+  await local.click("#use28");
+  await local.selectOption("#range","custom");
+  assert.equal(await local.locator("#chapterNumbers li").count(),6);
+  await local.fill("#chapterList","1-3, 7");
+  assert.ok(await local.isDisabled("#approve")&&await local.isDisabled("#save"));
+  await local.fill("#chapterList","1-3, 6");
+  assert.match(await local.innerText("#length"),/8 passages .* 1 file/);
+  assert.deepEqual(await local.locator("#chapterNumbers .included").allTextContents(),
+    ["Chapter 1","Chapter 2","Chapter 3","Chapter 6"]);
+  // Compare the native encoder input for both formats to the intended passages.
+  const expected=await local.evaluate(async texts=>{
+    const pcm=texts.map(text=>SpindleWave.pcm16(SpindleNeural.render(text,"Reed",{},"",1,{},4).pcm));
+    const hash=await crypto.subtle.digest("SHA-256",await new Blob(pcm).arrayBuffer());
+    return new Uint8Array(hash).toHex();
+  },[script[0],script[1],script[2],script[5]].flat());
+  for(const format of ["wav","mp3-192"]){
+    await local.selectOption("#format",format);
+    const [file]=await saveAudio(local,1);
+    assert.ok(file.endsWith("."+format.split("-")[0]));
+    assert.ok(fs.readFileSync(file.replace(/\.(wav|mp3)$/,".credits.txt"),"utf8").includes("Input PCM SHA-256 "+expected));
+    if(format==="wav")assert.equal(crypto.createHash("sha256").update(fs.readFileSync(file).subarray(44)).digest("hex"),expected);
+  }
+  await local.fill("#input28","Next book.");await local.click("#use28");
+  assert.equal(await local.inputValue("#chapterList"),"");
+  assert.ok(await local.isDisabled("#save"));
+  console.log("Chapters 1-3, 6 passed for one WAV and one MP3 with exact input checks.");await local.close();
+  if(!process.argv.includes("--exports")){
+    await test(pathToFileURL(ext).href+"/");await test(site);await test(site,true);
+  }
+  assert.deepEqual(errors,[]);
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await ctx?.close();server?.kill();});

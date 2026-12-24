@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audiobook · Story Spindle Reader</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="performance.css">
+<header><img src="icon48.png" alt="" width="40" id="readerIcon"><strong>Story Spindle</strong><span>Human Performance Intelligence · 2.8</span>
+<a href="designer.html" id="openDesigner" target="_blank">Voice Designer ↗</a>
+<a href="help.html" target="_blank" id="readerHelp">Help</a></header>
+<main>
+<div id="intro"><div><small id="origin">Google Docs</small><h1 id="title">Open a manuscript</h1><span id="stats"></span></div>
+<div class="row"><button id="whole" title="Select all in the active Docs tab. This moves the cursor to the beginning.">Load whole tab</button>
+<button id="load">Open text file</button><input hidden type="file" id="file" accept=".txt,.md,text/plain"></div></div>
+<div id="bar"><span id="status" role="status">Ready</span><button id="cancel" hidden>Cancel</button></div>
+<p class="engines26"><a href="neural.html" target="_blank" rel="noopener">Independent Neural Laboratory 2.8 ↗</a> · <a href="export28.html" target="_blank" rel="noopener">Independent cast &amp; MP3 export ↗</a> · <a href="licensed.html" target="_blank" rel="noopener">Licensed Kokoro and credits ↗</a><br>These open separately. The cast editor can use other models.</p>
+<section id="motion25">
+<details><summary>Performance direction <span id="summary25">Standard</span></summary>
+<p><a href="rehearsal.html" target="_blank" rel="noopener">Open the isolated performance lab ↗</a> for equation-only previews. Actor below uses your existing books, voices and local speech models. Basis Global Emotions is excluded.</p>
+<p><b>Strict rule</b> · No copyrighted or proprietary data or private information. Never clone online voices. Only clone a consenting speaker recorded live in person.</p>
+<div class="fields24">
+<label>Generation<select id="mode25"></select></label>
+<label>Emotional arc for this book<select id="scene25"></select></label>
+<label>Underlying emotion <output id="hiddenOut25"></output><input id="hidden25" type="range" min="0" max="100"></label>
+</div>
+<p id="info25" role="status"></p>
+<p>Regional timing starts neutral. Set it by ear for each region. These controls do not alter pronunciation.</p>
+<div class="fields24">
+<label>Timing preset<select id="region25"></select></label>
+<label>Tempo <output id="tempoOut25"></output><input type="range" min="-15" max="15" id="tempo25"></label>
+<label>Pause offset (ms) <output id="gapOut25"></output><input type="range" min="-80" max="160" id="gap25"></label>
+<label>Ending lift <output id="liftOut25"></output><input type="range" min="-3" max="3" id="lift25"></label>
+</div>
+<p>Automatic direction only. Enabling v2.5 turns off v2.4 training influence for this book and vice versa. Take scores are acoustic estimates.</p>
+</details></section>
+<section id="academy24">
+<details id="training24">
+<summary>Professional Performance Learning <span id="summary24">Local training · off</span></summary>
+<div id="nav24">
+<button data-tab="library24">1 · Permissions</button><button data-tab="review24">2 · Recordings</button>
+<button data-tab="model24">3 · Training</button><button data-tab="direct24">4 · Direction</button>
+<button data-tab="test24">5 · Listening</button><button data-tab="scripts24">Acting curriculum</button>
+</div>
+<div class="pane24" id="library24">
+<small>Local rights register</small><h2>Clear the recording before use</h2>
+<p><b>Strict source rule</b> · No copyrighted or proprietary content, internet voices, personal information or Basis recordings. Use codes instead of real names. Written consent is required. Software cannot verify a contract or ownership. Never use training material as a clone reference.</p>
+<div class="fields24">
+<label>Source<select id="source24"><option value="">Select documented source</option><option>Own performance</option><option>Commissioned</option><option>Verified public domain</option></select></label>
+<label>Rights holder<input id="holder24" maxlength="96"></label>
+<label>Performer or cast covered<input id="performer24" maxlength="96"></label>
+<label>Licence or release ID<input id="agreement24" maxlength="96"></label>
+<label>Valid through (UTC)<input id="until24" type="date"></label>
+<label>Proof of permission<input id="proof24" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.docx"></label>
+</div>
+<p>Only the document fingerprint is stored. For your own work use a signed declaration. Confirm all six items before registering.</p>
+<div class="fields24 confirm24">
+<label><input id="recording24" type="checkbox"> Recording and production rights cleared</label>
+<label><input id="script24" type="checkbox"> Script and underlying works cleared</label>
+<label><input id="performers24" type="checkbox"> Every performer gave informed consent</label>
+<label><input id="training24ok" type="checkbox"> Local analysis, transcription and AI training allowed</label>
+<label><input id="outputs24" type="checkbox"> Generation, export and intended publication covered</label>
+<label><input id="comparison24" type="checkbox"> Local speaker matching and storage of comparison data allowed</label>
+</div>
+<button class="primary" id="register24">Register permission</button>
+<div class="strip24"><label>Permission history<select id="history24"></select></label><button id="revoke24">Revoke and rebuild</button></div>
+<p id="grantInfo24"></p>
+</div>
+<div class="pane24" id="review24" hidden>
+<small>Performance library</small><h2>Prepare and review recordings</h2>
+<p>Use clean speech without music or overlapping voices. Upload multiple files under one agreement. Allow up to 10 MiB and 60 seconds per file, with turns up to 20 seconds.</p>
+<div class="fields24">
+<label>Active permission<select id="grant24"></select></label>
+<label>Recordings<input type="file" accept="audio/*" multiple id="files24"></label>
+</div>
+<label class="confirm24"><input type="checkbox" id="cleared24"> This permission covers every speaker and file. No copyrighted, proprietary, online or private material is included.</label>
+<label class="confirm24"><input type="checkbox" id="split24" checked> Split on pauses and group likely speakers within each file</label>
+<div class="strip24"><button id="mic24">Record locally</button><button class="primary" id="import24">Analyse files</button></div>
+<p>Audio is discarded after analysis. Review the draft against your original before approval. The draft transcript is replaced by a matching code after approval.</p>
+<label>Recording and turn<select id="clip24"></select></label>
+<p id="clipInfo24"></p>
+<label>Performer code for a cast release (optional)<input id="speakerCode24" maxlength="60" placeholder="Use one consistent code per performer"></label>
+<label id="transcriptBox24">Exact spoken words<textarea id="transcript24" rows="2" maxlength="320"></textarea></label>
+<div class="fields24">
+<label>Acting style<select id="category24"></select></label><label>Outward emotion<select id="surface24"></select></label>
+<label>Underlying emotion<select id="hidden24"></select></label>
+<label>Intensity <output id="level24"></output><input type="range" id="strength24" value="60"></label>
+</div>
+<details><summary>Acoustic measurements</summary><div class="fields24" id="metrics24"></div></details>
+<label class="confirm24"><input id="hold24" type="checkbox"> Reserve for evaluation only</label>
+<label class="confirm24"><input id="verified24" type="checkbox"> I checked the permission, single speaker, transcript, quality and interpretation.</label>
+<div class="strip24"><button class="primary" id="approve24">Approve turn</button><button id="remove24">Remove and rebuild</button></div>
+</div>
+<div class="pane24" id="model24" hidden>
+<small>Local performance model</small><h2>Learn from approved turns</h2>
+<div id="counts24" class="fields24"></div>
+<p>Use at least two different scripts. The model learns relative delivery by style, emotional context and intensity. Each performer contributes equally within a group. Hold back some different scripts to test predictions.</p>
+<div class="strip24"><button class="primary" id="fit24">Train new version</button><button id="refresh24">Refresh register</button></div>
+<p>New training starts with no listener votes. Restore an earlier eligible version to undo training or feedback. A change of version affects both local editors.</p>
+<div class="strip24"><label>Version history<select id="versions24"></select></label><button id="restore24">Use version</button></div>
+<p id="validation24"></p>
+</div>
+<div class="pane24" id="direct24" hidden>
+<small>Performance direction</small><h2 id="role24">Select a line in a book</h2>
+<label class="confirm24"><input type="checkbox" id="enable24"> Use the selected model for this book</label>
+<label class="confirm24"><input type="checkbox" id="prefs24"> Apply my saved feedback</label>
+<p id="scene24"></p>
+<div class="fields24">
+<label>Style for this book<select id="style24"></select></label>
+<label>Outward emotion · this turn<select id="shown24"></select></label>
+<label>Subtext · this turn<select id="under24"></select></label>
+</div>
+<h3>Role controls</h3><div id="sliders24" class="fields24"></div>
+<div class="strip24"><button id="defaults24">Reset role controls</button><button id="inspect24" class="primary">Review learned take</button></div>
+<p id="fitReport24"></p>
+<p>Use Compare takes below for automatic ranking. Explicit delivery overrides and saved Original quality take precedence.</p>
+<div class="strip24"><label>Listening feedback<select id="choice24"></select></label>
+<label>Apply to<select id="scope24"><option value="role">This role in this book</option><option value="book">This book</option><option value="style">This acting style</option></select></label>
+<button id="feedback24">Save feedback</button></div>
+</div>
+<div class="pane24" id="test24" hidden>
+<small>Blind comparisons</small><h2>Which performance fits the scene?</h2>
+<p id="line24"></p>
+<div class="fields24"><label>Compare learned take against<select id="baseline24"><option>v2.3</option><option>Kokoro</option><option>VoxCPM2</option><option>Human</option></select></label></div>
+<div id="human24" hidden><label>Authorised human take of these words<input type="file" id="listener24" accept="audio/*"></label>
+<label class="confirm24"><input id="confirmHuman24" type="checkbox"> I have permission for this listening comparison only. Exclude it from training.</label></div>
+<div class="strip24"><button id="audition24">Listen to baseline</button><button id="learned24">Listen to learned take</button><button class="primary" id="shuffle24">Prepare blind pair</button></div>
+<div id="pair24" hidden><div class="strip24"><button id="a24">Play A</button><button id="b24">Play B</button>
+<button id="voteA24">Prefer A</button><button id="voteB24">Prefer B</button><button id="tie24">No preference</button></div></div>
+<p id="verdict24"></p><p id="trials24"></p>
+</div>
+<div class="pane24" id="scripts24" hidden>
+<small>Original exercises</small><h2>Acting curriculum</h2>
+<p>800 reading assignments across 80 scripts. Try contrasting takes of the same words. Keep the reserved scripts out of training. Each performer still needs a release.</p>
+<div class="fields24"><label>Exercise<select id="exercise24"></select></label><label>Direction<select id="brief24"></select></label></div>
+<blockquote id="prompt24"></blockquote><p id="note24"></p><button id="csv24">Save curriculum as CSV</button>
+</div>
+</details>
+</section>
+<div class="layout">
+<aside>
+<section id="actorPanel">
+<small>Voice Designer 2.8</small><h2>AI Voice Actor</h2>
+<label>Human Performance Engine<select id="profile23"><option value="">Off · existing direction</option><option value="book">Audiobook Natural</option><option value="talk">Human Conversation</option><option value="drama">Dramatic Performance</option><option value="film">Cinematic Performance</option></select></label>
+<label>Performance mode<select id="actingMode"><option value="quick">Quick Read</option><option value="natural">Natural Actor</option><option value="cut">Director’s Cut</option><option value="classic">Classic · v2.0</option></select></label>
+<p id="modeNote"></p>
+<label>Evaluation level<select id="evaluation"><option value="standard">Standard · v2.1</option><option value="advanced">Advanced · WavLM</option><option value="professional">Professional · Full panel</option></select></label>
+<p id="modelState"></p>
+<button id="openBench" class="wide">Train my critic ↗</button>
+<p>Track speakers, direct their delivery and time the finished scene.</p>
+<details id="pasteBox"><summary>Paste a scene</summary>
+<label>Scene name<input id="sceneName" maxlength="90" placeholder="The last train"></label>
+<label>Script or prose<textarea rows="7" id="sceneText" placeholder="Mara (whispering): Did you tell him?&#10;Ellis: I gave you my word."></textarea></label>
+<div class="row"><button id="example">Try example</button><button id="pasteLoad">Load scene</button></div>
+</details>
+<label class="check"><input type="checkbox" id="scriptLabels"> Read names before colons as speaker labels</label>
+<p>Set this before loading a pasted scene or text file. Labels and parenthesized directions stay silent.</p>
+<button class="primary wide" id="directCast">Direct full cast</button>
+<p id="directInfo">Use local Gemma below for richer direction or turn it off for local text cues.</p>
+</section>
+<section>
+<div class="switch"><button id="story">Storyteller</button><button id="cast">Full Cast</button></div>
+<p id="modeInfo"></p>
+<label>Narrator<select id="narrator"></select></label>
+<label>Style<select id="style"><option>Classic storyteller</option><option>Classic British storyteller</option><option>Warm and intimate</option><option>Dramatic audiobook</option><option>Mystery and suspense</option><option>Epic fantasy</option><option>Children’s storyteller</option><option>Documentary</option><option>Custom</option></select></label>
+<input id="custom" aria-label="Custom style" hidden maxlength="200" placeholder="Describe the performance">
+<label>Expression <output id="amount"></output><input type="range" id="intensity" min="0" max="100"></label>
+<div class="row"><label>Engine<select id="engine"><option value="vox">VoxCPM2</option><option value="kokoro">Kokoro draft</option></select></label>
+<label>Speed<select id="speed"></select></label></div>
+<label class="check"><input type="checkbox" id="auto"> Direct scenes with local Gemma AI</label>
+<label class="check"><input type="checkbox" id="autoAct"> Suggest emotions during scene analysis</label>
+<button class="primary wide" id="analyse">Analyze manuscript</button>
+<p>Analyzes all loaded chapters. Playback can direct just the current chapter first.</p>
+</section>
+<section>
+<h2>Voice Designer</h2>
+<p>Browse international voices, shape an accent or profile a recording. Add your favourites to the shared voice library.</p>
+<button class="primary wide" id="launchDesigner">Open Voice Designer ↗</button>
+<button class="plain" id="refresh">Refresh Studio voices</button>
+<details><summary>Quick audition from text</summary>
+<input id="name" maxlength="64" aria-label="Voice name" placeholder="Voice name">
+<textarea id="brief" rows="3" maxlength="300" aria-label="Describe a voice" placeholder="A gentle Yorkshire alto, clear diction and a dry wit"></textarea>
+<div class="row"><button id="audition">Audition</button><button id="saveVoice" disabled>Save voice</button></div>
+</details>
+</section>
+</aside>
+<div>
+<section id="listen">
+<div class="row"><small>Now reading</small><select id="chapter" aria-label="Chapter"></select></div>
+<blockquote id="quote">Choose a passage in Docs or open a text file to begin.</blockquote>
+<div id="cue"></div>
+<div id="onAir" hidden><strong id="currentRole"></strong><span id="playClock"></span><p id="actorGoal"></p></div>
+<div class="row player"><button id="prev" aria-label="Previous passage">◀</button><button class="primary" id="play">Play</button><button id="next" aria-label="Next passage">▶</button><button id="stop">Stop</button><span id="count"></span></div>
+<progress id="progress" value="0"></progress>
+<div id="passageTools" hidden>
+<div id="coaching" hidden>
+<div class="row"><small>Performance direction</small><strong id="whoActs"></strong></div>
+<div id="insight"></div>
+<section id="humanPanel" hidden>
+<small>Human Performance Engine</small>
+<h3 id="humanTitle"></h3><p id="humanState"></p>
+<div class="grids">
+<label>Physical state · this line<select id="physical"></select></label>
+<label>Voice engine · this role<select id="roleEngine"><option value="">Follow production engine</option><option value="kokoro">Kokoro</option><option value="vox">VoxCPM2 · independent</option><option value="continue">VoxCPM2 · continuation</option><option value="reference">VoxCPM2 · reference</option></select></label>
+</div>
+<label class="check"><input id="resetHuman" type="checkbox"> Start fresh on this line</label>
+<label class="check"><input id="autoGap" type="checkbox"> Time reactions automatically</label>
+<label class="check"><input id="chain" type="checkbox"> Continue voices when production uses VoxCPM2</label>
+<details id="humanSliders"><summary>Human expression · 16 controls</summary>
+<p>Adjust this role in the current book. VoxCPM2 interprets vocal gestures as directions. Kokoro uses timing and tone adjustments.</p>
+<div class="grids" id="humanAxes"></div><button id="resetAxes">Restore profile values</button></details>
+<details id="engineManager"><summary>Voice Engine Manager</summary>
+<p>Compare this line, then set the role’s engine above. Windows voices are for auditions only. Kokoro uses a built-in substitute for custom voices.</p>
+<div class="row"><select id="compareEngine" aria-label="Audition engine"><option value="kokoro">Kokoro</option><option value="vox">VoxCPM2</option><option value="continue">VoxCPM2 · continued</option><option value="reference">VoxCPM2 · reference</option></select><button id="hearEngine">Listen</button></div>
+<button id="scanDesktop">Find local Windows voices</button><p id="engineReport"></p></details>
+<details id="humanTrial"><summary>Blind listening test</summary>
+<p>Choose a human recording of this exact passage, 0.45–30 seconds, up to 10 MiB. Listen to both versions at matched levels. Only ratings and results are saved in this browser.</p>
+<input id="humanFile" type="file" accept="audio/*" aria-label="Human performance">
+<label class="check"><input id="humanConsent" type="checkbox"> I have permission to use this recording</label>
+<button id="makeTrial">Shuffle pair</button>
+<div id="pair23" hidden><div class="row"><button id="listenA">Play A</button><button id="listenB">Play B</button></div>
+<p>Rate from 1 (poor) to 5 (excellent). For fatigue, rate ease of listening.</p><div id="ballot"></div>
+<label>Which sounds human?<select id="origin23"><option value="">Choose after listening</option><option>A</option><option>B</option><option>Unsure</option></select></label>
+<button id="reveal23">Save and reveal</button></div>
+<p id="result23" role="status"></p><p id="stats23"></p><button id="clear23">Clear listening results</button></details>
+</section>
+<details><summary>Character psychology</summary>
+<p>Saved for this role in this book. Direct the cast again after changing the character’s backstory or relationships.</p>
+<div id="psyche" class="grids"></div></details>
+<details><summary>Natural acting controls</summary>
+<p>Adjust this role’s delivery throughout the book. Existing passage overrides keep their selected feelings.</p>
+<div id="axes" class="grids"></div><button id="neutral">Reset 16 controls</button></details>
+<details id="criticPanel"><summary>Performance critic &amp; takes</summary>
+<p id="levelTip"></p>
+<div id="refsBox">
+<label>Emotional fingerprint for this line<select id="fingerprint"></select></label>
+<p id="refInfo"></p>
+<details id="refLibrary"><summary>Performance reference library</summary>
+<div id="transferBox"><p>Include the transcript to adapt timing, stress and pitch to different words. Select the reference engine to isolate this guidance from continuation.</p>
+<label>Contour strength <output id="amount23"></output><input id="transfer23" type="range" min="0" max="100"></label>
+<button id="record23">Record a performance</button></div>
+<p>Upload 1–20 seconds of one speaker, up to 10 MiB. Only the label and measurements are saved. A matching transcript adds relative timing and pitch guidance.</p>
+<input type="file" id="refAudio" aria-label="Reference recording" accept="audio/*">
+<input id="refName" aria-label="Emotional fingerprint name" maxlength="70" placeholder="Quiet relief">
+<input id="refWords" aria-label="Reference transcript" maxlength="320" placeholder="Exact words, optional">
+<label class="check"><input type="checkbox" id="refConsent"> I have permission to use this recording</label>
+<div class="row"><button id="captureRef">Analyse &amp; apply</button><button id="removeRef">Delete selected</button><button id="refreshRef">Refresh</button></div>
+</details></div>
+<label class="check" id="personalBox"><input id="personalize" type="checkbox"> Use my trained ranking in Professional reviews</label>
+<div class="row"><button id="compare" class="primary">Compare takes</button>
+<label>Alternatives<select id="attempts"><option>1</option><option>2</option><option>3</option></select></label></div>
+<div id="ranked"></div>
+<div id="coachAdvice"></div>
+</details>
+<details id="learnPanel"><summary>Listening preferences</summary>
+<label class="check"><input type="checkbox" id="learn"> Apply feedback locally</label>
+<p>Choose feedback to adjust future readings. Voice preferences for this character stay in this book. Global preferences apply to this browser when enabled.</p>
+<div class="row"><select id="lesson" aria-label="Feedback"></select><select id="scope" aria-label="Feedback scope"><option value="role">This role</option><option value="global">Global</option></select></div>
+<div class="row"><button id="applyLesson">Save feedback</button><button id="forgetLesson">Reset selected scope</button></div>
+<p id="bias" role="status"></p>
+</details>
+</div>
+<div id="director"></div>
+<div class="row"><button id="actorDefault">Use for speaker</button><button id="inherit">Use speaker default</button>
+<button id="checkVoice">Check quality</button></div>
+<p id="actingStatus"></p><div id="voiceReport" class="sp-report" role="status" hidden></div>
+<details id="continuityTools">
+<summary>Long-form voice review</summary>
+<label class="check"><input id="continuity" type="checkbox"> Carry emotion between scenes</label>
+<p>Blend recent emotions for the same character and dialogue partner. Manual directions take priority. Enable scene suggestions or set a performance first.</p>
+<div class="row"><select id="auditRange" aria-label="Review range"><option value="chapter">Current chapter</option><option value="book">All chapters</option></select>
+<button id="audit">Check passages</button></div>
+<p>Generates uncached lines locally. Compares each voice with its reference and checks for shifts in pitch and English vowel sounds. Acting and recognition errors may trigger warnings.</p>
+<label class="check"><input id="flagged" type="checkbox"> Show flagged passages only</label>
+<p id="auditInfo" role="status"></p>
+<div class="row"><button id="recastLine">New take for this passage</button><button id="undoTake">Undo new take</button></div>
+</details>
+</div>
+</section>
+<section id="lab">
+<details id="training"><summary>Train my critic</summary>
+<p>Make blind comparisons with your own reviewed takes or 100 fictional scenes. Only numerical differences and your choices are stored on this PC.</p>
+<div class="row"><select aria-label="First reviewed take" id="takeA"></select><select aria-label="Second reviewed take" id="takeB"></select><button id="ownPair">Use current takes</button><button id="resetVotes">Reset all votes</button></div>
+<div id="benchStats"></div>
+<h2>Acting benchmark</h2>
+<label>Scene<select id="benchScene"></select></label>
+<p id="promptCase"></p>
+<div class="row"><select id="benchVoice" aria-label="Benchmark voice"></select><select id="benchEngine" aria-label="Benchmark engine"><option value="kokoro">Kokoro</option><option value="vox">VoxCPM2</option></select>
+<button class="primary" id="makePair">Prepare blind pair</button></div>
+<div id="duel" hidden><p id="briefPair"></p>
+<div class="row"><button id="playA">▶ Listen A</button><button id="playB">▶ Listen B</button></div>
+<label id="criterion">What are you judging?<select id="axis"><option value="final">Finished performance</option><option value="emotion">Emotional fit</option><option value="naturalness">Naturalness</option><option value="character">Character consistency</option></select></label>
+<div class="row"><button id="pickA">Prefer A</button><button id="pickB">Prefer B</button><button id="rejectBoth">Neither works</button></div>
+</div>
+<p role="status" id="verdict"></p>
+</details></section>
+<section id="track" hidden>
+<small>AI Voice Actor</small><h2>Speaker timeline</h2>
+<div class="row"><select id="trackRange" aria-label="Timeline range"><option value="chapter">Current chapter</option><option value="book">All chapters</option></select>
+<button id="measure">Time performances</button><button id="solo">Play this line</button></div>
+<p id="trackInfo" role="status"></p>
+<div id="roleStrip" class="row"></div>
+<div class="row"><label>Show speaker<select id="roleFilter"></select></label>
+<button id="previousRole">Previous turn</button><button id="nextRole">Next turn</button></div>
+<div id="turns"></div>
+<div class="row"><button id="sheet">Save cue sheet</button><button id="captions">Save WebVTT</button></div>
+<div id="filmLink" hidden><button id="sendFilm">Use this line in Sound studio</button><p id="filmNote" role="status"></p></div>
+<p>Times start at zero for the selected range. Time performances to measure the audio and enable downloads. Review uncertain speakers in the script.</p>
+</section>
+<section id="casting" hidden>
+<div class="row"><h2 id="castTitle">Cast</h2><button id="add">Add character</button></div>
+<p>Assign voices and edit profiles. Merge aliases into the character you want to keep. Changes save locally for this book.</p>
+<div id="people"></div>
+</section>
+<section>
+<div class="row"><h2>Performance script</h2><label class="check"><input type="checkbox" id="review"> Needs review <span id="total"></span></label></div>
+<p>Choose a passage to start there. Change the speaker or edit delivery notes below. Unassigned lines use the narrator.</p>
+<p id="gapHint" hidden>Set the pause after a line in milliseconds. Enter a negative value for overlapping dialogue, such as −300 for a quick interruption. Overlap is limited to half of either clip.</p>
+<div id="lines"></div>
+<div class="row"><button id="earlier">Earlier</button><span id="pages"></span><button id="later">Later</button></div>
+</section>
+<section>
+<h2>Export audiobook</h2><p id="exportNote">Uses the current mode and voices. Choose the destination before starting.</p>
+<div id="dest28" hidden><p id="path28" style="overflow-wrap:anywhere"></p><div class="row"><button id="choose28">Change folder</button><button id="reset28">Use default folder</button></div></div>
+<div class="row"><select aria-label="Export range" id="range"><option value="book">All loaded chapters</option><option value="chapter">Current chapter</option><option value="custom">Selected chapters · one file</option></select><select aria-label="Format" id="format"><option>MP3</option><option>WAV</option><option value="master">WAV · 48 kHz / 24-bit</option></select>
+<button id="export" class="primary">Export</button></div>
+<div id="chapterRanges" hidden>
+<label for="chapterList">Chapter numbers</label>
+<input id="chapterList" type="text" maxlength="500" placeholder="1-3, 6" autocomplete="off" spellcheck="false" aria-describedby="chapterInfo">
+<p id="chapterInfo" role="status"></p>
+<details><summary>Show chapter numbers and titles</summary><ol id="chapterNumbers"></ol></details>
+</div>
+</section>
+</div>
+</div>
+<footer>Local processing · <button id="clear" class="plain">Clear rendered audio</button> <button class="plain" id="forget">Forget book settings</button></footer>
+</main>
+<script type="module" src="studio.js"></script>
+</html>

@@ -1,0 +1,262 @@
+"""Windows-local export destinations and streaming Reader audio export."""
+from pathlib import Path
+import base64
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import uuid
+import wave
+
+if __name__=="<run_path>":
+    # The loopback Studio server loads only these two modules by absolute path.
+    import runpy
+    from types import SimpleNamespace
+    policy=runpy.run_path(str(Path(__file__).with_name("verified26.py")))
+    verified26=SimpleNamespace(**{name:policy[name] for name in ("registry","notice","handle")})
+else:
+    import verified26
+
+DATA = Path(os.environ.get("STORY_READER_HOME", Path(os.environ["LOCALAPPDATA"])/"StorySpindleReader"))
+DEFAULT = Path(os.environ.get("STORY_READER_EXPORTS", Path.home()/"Music"/"Story Spindle Reader"))
+PREFERENCE = DATA/"export-folder.json"
+FORMATS = {"mp3-128", "mp3-192", "mp3-320", "wav", "master"}
+
+
+def local(folder):
+    if not folder.is_absolute() or str(folder).startswith("\\\\"):
+        raise ValueError("Choose a folder on a local drive.")
+    folder = folder.resolve()
+    if os.name=="nt":
+        import ctypes
+        if ctypes.windll.kernel32.GetDriveTypeW(str(folder.anchor)) not in (2,3,6):
+            raise ValueError("Choose a local drive, not a network share.")
+    return folder
+
+
+def destination():
+    if not PREFERENCE.exists():
+        return local(DEFAULT)
+    try:
+        return local(Path(json.loads(PREFERENCE.read_text("utf8"))["folder"]))
+    except (OSError,KeyError,TypeError,ValueError):
+        raise ValueError("Saved folder unavailable. Change folder or restore the default.")
+
+
+def ensure(folder):
+    if folder==local(DEFAULT):
+        folder.mkdir(parents=True,exist_ok=True)
+    if not folder.is_dir() or not os.access(folder,os.W_OK):
+        raise ValueError("Choose a writable local folder.")
+    return folder
+
+
+def picker(start):
+    import tkinter as tk
+    from tkinter import filedialog
+    window=tk.Tk()
+    try:
+        window.withdraw()
+        window.attributes("-topmost",True)
+        return filedialog.askdirectory(parent=window,initialdir=str(start),
+            title="Choose the local Story Spindle export folder",mustexist=True)
+    finally:
+        window.destroy()
+
+
+def folder_action(req):
+    if set(req)!={"op","action"} or req.get("action") not in ("get","choose","default"):
+        raise ValueError("Select a folder using the local folder picker.")
+    action=req["action"]
+    cancelled=False
+    if action=="default":
+        PREFERENCE.unlink(missing_ok=True)
+    if action=="choose":
+        try:start=destination()
+        except ValueError:start=DEFAULT
+        selected=picker(start if start.is_dir() else Path.home())
+        if selected:
+            folder=ensure(local(Path(selected)))
+            DATA.mkdir(parents=True,exist_ok=True)
+            draft=DATA/("folder-"+uuid.uuid4().hex+".tmp")
+            try:
+                draft.write_text(json.dumps({"folder":str(folder)}),"utf8")
+                draft.replace(PREFERENCE)
+            finally:draft.unlink(missing_ok=True)
+        else:cancelled=True
+    path=destination()
+    return {"folder":str(path),"cancelled":cancelled,"key":token(path)}
+
+
+def token(path):
+    return hashlib.sha256(str(path).encode("utf8")).hexdigest()
+
+
+class Writer:
+    def __init__(self,req):
+        self.audio=None
+        self.temp=None
+        if set(req)!={"op","name","format","approved","source","key"} or req["approved"] is not True:
+            raise ValueError("Confirm the source and intended use.")
+        if req["format"] not in FORMATS or req["source"] not in ("independent","kokoro"):
+            raise ValueError("Unsupported audio source or format.")
+        self.folder=ensure(destination())
+        if token(self.folder)!=req["key"]:
+            raise ValueError("Destination changed. Refresh the export window.")
+        self.fmt=req["format"]
+        self.source=req["source"]
+        self.name=re.sub(r"[^\w -]"," ",req["name"]).strip()[:82] or "Story Spindle"
+        self.stock=set()
+        self.controls=set()
+        self.count=0
+        self.digest=hashlib.sha256()
+        verified26.registry()
+        self.temp=tempfile.TemporaryDirectory(prefix="spindle-export-")
+        self.wav=Path(self.temp.name)/"track.wav"
+        self.audio=wave.open(str(self.wav),"wb")
+        self.audio.setparams((1,2,24000,0,"NONE",""))
+
+    def append(self,req,standard):
+        if not self.audio:raise ValueError("No active export.")
+        if self.source=="independent":
+            if set(req)!={"op","pcm","engine","voice","epochs","index"} or req["index"]!=self.count:
+                raise ValueError("Invalid audio block or sequence.")
+            engine=req["engine"]
+            if engine not in ("2.6","2.7","2.8") or req["voice"] not in ("Reed","Fern","Flint","Wren"):
+                raise ValueError("Unknown independent voice.")
+            n=req["epochs"]
+            if type(n)!=int or not (1<=n<=32 if engine=="2.8" else n==0):
+                raise ValueError("Invalid training checkpoint.")
+            self.controls.add(engine+" "+req["voice"]+(" / epochs "+str(n) if n else ""))
+            data=base64.b64decode(req["pcm"],validate=True)
+            if not data or len(data)%2 or len(data)>90000:raise ValueError("Invalid audio block.")
+        else:
+            if set(req)!={"op","voice","text","speed","index"} or req["index"]!=self.count:
+                raise ValueError("Licensed export requires verified stock speech only.")
+            packet=verified26.handle(dict(operation="speak",approved=True,voice=req["voice"],
+                text=req["text"],speed=req["speed"]),standard)
+            with wave.open(io.BytesIO(packet),"rb") as part:
+                if part.getparams()[:3]!=(1,2,24000):raise ValueError("Invalid stock audio.")
+                data=part.readframes(part.getnframes())+bytes(4800)
+            self.stock.add(req["voice"])
+        # The 48 kHz master triples the number of bytes in the RIFF data chunk.
+        limit=700000000 if self.fmt=="master" else 2100000000
+        if self.audio.getnframes()+len(data)//2>limit:raise ValueError("Export in smaller chapters.")
+        self.audio.writeframesraw(data)
+        self.digest.update(data)
+        self.count+=1
+        return {"count":self.count}
+
+    def finish(self,req):
+        if not self.count or req!={"op":"finish28","count":self.count}:
+            raise ValueError("Empty or incomplete export.")
+        self.audio.close()
+        self.audio=None
+        if destination()!=self.folder:raise ValueError("Export folder changed during rendering.")
+        ensure(self.folder)
+        registered=verified26.registry()
+        if self.source=="kokoro":
+            credit=verified26.notice(self.stock)
+        else:
+            credit="Independent numerical speech. No voice recordings or third-party speech weights.\n"+"\n".join(sorted(self.controls))
+            if any(line.startswith("2.8") for line in self.controls):
+                credit+="\nLocal neural controller trained on original synthetic plans 28.1."
+        credit+="\nRegister "+registered["version"]+"\nInput PCM SHA-256 "+self.digest.hexdigest()
+        chosen=self.wav
+        if self.fmt!="wav":
+            ff=shutil.which("ffmpeg")
+            if not ff:raise ValueError("FFmpeg missing. Choose 24 kHz WAV or check Setup Reader.")
+            master=self.fmt=="master"
+            chosen=self.wav.with_name("converted.wav" if master else "converted.mp3")
+            options=["-ar","48000","-c:a","pcm_s24le"] if master else [
+                "-ar","48000" if self.fmt!="mp3-128" else "24000","-c:a","libmp3lame","-b:a",self.fmt[4:]+"k"]
+            result=subprocess.run([ff,"-nostdin","-loglevel","error","-i",str(self.wav),"-ac","1",*options,str(chosen)],
+              creationflags=subprocess.CREATE_NO_WINDOW,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            if result.returncode or not chosen.is_file():raise ValueError("Local encoding failed. Check the format and disk space.")
+        suffix=uuid.uuid4().hex[:10]
+        path=self.folder/("SS - "+self.name+" - "+suffix+chosen.suffix)
+        notice=path.with_suffix(".credits.txt")
+        with notice.open("x",encoding="utf8") as f:f.write(credit+"\nOutput "+path.name+"\n")
+        try:
+            with path.open("xb") as dest:
+                try:
+                    with chosen.open("rb") as stream:shutil.copyfileobj(stream,dest,1024**2)
+                    dest.flush()
+                except Exception:
+                    dest.close()
+                    path.unlink(missing_ok=True)
+                    raise
+        except Exception:
+            notice.unlink(missing_ok=True)
+            raise
+        return {"path":str(path),"credits":str(notice)}
+
+    def close(self):
+        if self.audio:self.audio.close()
+        self.audio=None
+        if self.temp:self.temp.cleanup()
+        self.temp=None
+
+# Studio uses the existing loopback handler with its Host and X-Frameforge checks.
+# A short-lived random session key binds the stream to one export. No filenames
+# or arbitrary paths from a page are accepted as destinations.
+import threading
+import time
+
+_sessions={}
+_lock=threading.Lock()
+
+
+def _expire(key):
+    with _lock:
+        entry=_sessions.get(key)
+        if not entry:return
+        if time.monotonic()-entry[1]>=180:
+            _sessions.pop(key)[0].close()
+            return
+    timer=threading.Timer(180,_expire,args=(key,))
+    timer.daemon=True
+    timer.start()
+
+
+def studio_request(req,python=None):
+    if not isinstance(req,dict):raise ValueError("Invalid request.")
+    op=req.get("op")
+    if op=="folder28":
+        if req=={"op":"folder28","action":"choose"} and python:
+            res=subprocess.run([str(python),"-B",str(Path(__file__).resolve()),"--choose"],
+              stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW)
+            if res.returncode:raise ValueError("Unable to open the Windows folder picker.")
+            return json.loads(res.stdout)
+        return folder_action(req)
+    with _lock:
+        if op=="start28" and req.get("source")=="independent":
+            if len(_sessions)>=4:raise ValueError("Wait for other exports to finish.")
+            key=uuid.uuid4().hex
+            _sessions[key]=[Writer(req),time.monotonic()]
+            timer=threading.Timer(180,_expire,args=(key,))
+            timer.daemon=True
+            timer.start()
+            return {"session":key}
+        key=req.pop("session",None)
+        if not isinstance(key,str) or key not in _sessions:raise ValueError("Start a new independent export.")
+        writer=_sessions[key][0]
+        if op=="part28":
+            _sessions[key][1]=time.monotonic()
+            return writer.append(req,None)
+        _sessions.pop(key)
+        try:
+            if op=="finish28":return writer.finish(req)
+            if op=="cancel28":return {"cancelled":True}
+            raise ValueError("Unknown export action.")
+        finally:writer.close()
+
+
+if __name__=="__main__":
+    import sys
+    if sys.argv[1:]==["--choose"]:
+        print(json.dumps(folder_action({"op":"folder28","action":"choose"})))

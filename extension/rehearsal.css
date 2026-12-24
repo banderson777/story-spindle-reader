@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ef;color:#143f3b;font:16px/1.45 "Segoe UI",sans-serif}
+header{background:#123f3b;color:white}
+main,header div{width:min(1040px,92vw);margin:auto}
+header div,.row,.series{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header div{padding:17px 0}header b{font:700 23px Georgia}header span{color:#edc795}
+header strong{margin-left:auto;color:#acf2ce;font-size:13px}
+main{padding:38px 0}small{font-size:12px;letter-spacing:1.7px;text-transform:uppercase;font-weight:700;color:#90502c}
+h1,h2{font:normal 44px/1.15 Georgia;margin:8px 0}h2{font-size:27px}h3{margin:20px 0 8px;font-size:16px}
+p{max-width:78ch;margin:8px 0 18px;color:#3b5a54}
+.layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);gap:20px;align-items:start}
+section{border:1px solid #d6e0d6;border-radius:18px;background:#fffefa;padding:24px;margin-bottom:20px;min-width:0}
+label,summary{display:block;font-size:14px;font-weight:600;margin:18px 0 6px}summary{display:list-item;cursor:pointer}
+output{float:right;color:#0e7868}input,select{display:block;width:100%;margin:8px 0 0;accent-color:#136657}
+button,select{border:1px solid #bdd0c6;border-radius:9px;padding:10px 12px;background:white;color:#19463e;font:600 14px "Segoe UI",sans-serif;cursor:pointer}
+button:hover{background:#e2f0e8}button[aria-pressed=true],#preview{background:#116356;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ce782e}
+#reset{margin-top:15px}canvas{display:block;width:100%;background:#123f3b;border-radius:12px;margin:16px 0}
+.hint,#status,details p{font-size:13px}.hint{margin:12px 0 0}
+.series{padding:7px 0;border-top:1px solid #dee6df;gap:8px;font-size:14px}.series button{width:105px;text-align:left}.series span{margin-left:auto}
+#scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+#scores div{font-size:14px;padding:9px;background:#eff4ed;border-radius:6px}#scores b{float:right}
+#feedback{font-size:14px;margin:14px 0}
+@media(max-width:740px){.layout{display:block}section{padding:16px}h1{font-size:34px}header span{display:none}.series span{margin-left:0}}

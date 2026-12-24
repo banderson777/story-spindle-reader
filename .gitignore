@@ -1,0 +1,32 @@
+native/com.storyspindle.reader.json
+__pycache__/
+*.pyc
+.test-output/
+
+# Local exports, voice references, account settings and generated previews
+/exports/
+/native/collection/
+**/export-folder.json
+.env
+.env.*
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.webm
+*.mp4
+*.pem
+*.key
+/docs/*.html
+/docs/*.png
+/docs/*.vtt
+/docs/actor*.json
+/docs/acting*.json
+/docs/human*.json
+/docs/interrupt*.json
+
+# Original numerical speech examples with no recorded voices
+!/docs/independent-2.6-demo.wav
+!/docs/natural-2.7-demo.wav
+!/docs/neural-2.8-demo.mp3

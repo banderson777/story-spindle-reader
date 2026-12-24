@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance lab · Story Spindle</title>
+<link rel="stylesheet" href="rehearsal.css">
+<script defer src="motion.js"></script>
+<script defer src="rehearsal.js"></script>
+<header><div><b>Story Spindle</b><span>Voice Designer &nbsp; / &nbsp; 2.5</span><strong>● &nbsp; Isolated lab</strong></div></header>
+<main>
+<small>Human Performance Intelligence</small>
+<h1>Rehearse an emotion</h1>
+<p>Hear the same seven synthetic syllables change from a neutral delivery to a mixed emotion. This page uses equations only. It never loads your books, recordings or speech models.</p>
+<div class="layout">
+<section>
+<small>01 &nbsp; Direction</small>
+<label>Emotional arc<select id="scene"></select></label>
+<label>Performance mode<select id="mode"></select></label>
+<label>Intensity <output id="strengthValue"></output><input type="range" min="0" max="100" value="85" id="strength"></label>
+<label>Underlying emotion <output id="hiddenValue"></output><input type="range" min="0" max="100" value="65" id="hidden"></label>
+<details><summary>Regional timing</summary>
+<p>Set your own timing for each region. All start equal. No accent or pronunciation changes.</p>
+<label>Preset<select id="region"></select></label>
+<label>Tempo <output id="tempoValue"></output><input type="range" min="-15" max="15" value="0" id="tempo"></label>
+<label>Middle pause <output id="gapValue"></output><input type="range" min="-80" max="160" value="0" id="gap"></label>
+<label>Final lift <output id="liftValue"></output><input type="range" min="-3" max="3" value="0" id="lift"></label>
+</details>
+<button id="reset">Reset session</button>
+</section>
+<div>
+<section>
+<small>02 &nbsp; Rehearsal</small>
+<h2 id="direction"></h2><p id="advice"></p>
+<canvas width="1080" height="235" aria-label="Seven pitch contours. Higher means higher pitch. Wider means longer duration."></canvas>
+<div class="row"><button id="preview">▶ &nbsp; Play take</button><button id="stop">Stop</button><span id="status" role="status"></span></div>
+<h3>Compare the delivery</h3>
+<div id="series"></div>
+<p class="hint">Compare the same oscillator at three intensities. Times include the final silence.</p>
+</section>
+<section><small>03 &nbsp; Take review</small><h2 id="review"></h2>
+<div id="takes" class="row"></div>
+<p id="feedback"></p><div id="scores"></div>
+<p class="hint">Heuristic checks of timing, pitch and signal levels. These scores cannot establish human emotion, identity or artistic quality.</p>
+</section>
+</div>
+</div>
+<section><small>04 &nbsp; Sources and rights</small><h2>Equations only</h2>
+<p><b>Basis Global Emotions · Blocked</b> &nbsp; No access, download, import or training. Recordings can carry copyright and personal data. No external source is eligible here.</p>
+<p><b>Strict rule</b> · Never use copyrighted or proprietary material. Never clone a human voice from the internet. Only a consenting speaker recorded live in person may be cloned outside this lab. No files, remote calls, virtual inputs or replays.</p>
+<p>Controls and audio last only for this session. The report contains numerical settings and diagnostics. It grants no publication rights.</p>
+<button id="report">Save source report</button>
+</section>
+</main>
+</html>

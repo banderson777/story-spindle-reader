@@ -1,0 +1,23 @@
+[hidden]{display:none!important}
+#course{background:#e5efe4;border-color:#c8dbca}
+#course .bar{margin-top:0}
+#course strong,#trainNote{font-size:14px;color:#145749}
+#trainNote:not(:empty){margin-top:12px}
+.export28{max-width:830px}
+.export28 a{font-size:14px;color:var(--teal)}
+.export28 .pair,#roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#roles p{grid-column:1/-1;margin:0}#roles label{margin:0;overflow-wrap:anywhere}
+#extract{border-left:3px solid var(--teal);font:19px/1.5 Georgia;padding:8px 16px;overflow-wrap:anywhere}
+#destination,#results p{background:#ebf4ed;color:#15483e;padding:12px 15px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+#results p{font-size:14px}#progress28{width:100%;margin-top:18px;accent-color:var(--teal)}
+.export28 #name{border:1px solid #b5cdc2;border-radius:9px;padding:10px 12px}
+.export28 label{min-width:0}
+@media(max-width:590px){.export28 .pair,#roles{grid-template-columns:1fr;gap:0}.export28 h1{font-size:32px}}
+#chapterRanges{margin-top:14px}
+#chapterList{width:100%;padding:10px 12px;border:1px solid #b5cdc2;border-radius:9px;font:inherit}
+#chapterInfo{margin:6px 0;font-size:14px}
+#chapterList[aria-invalid=true]:not(:placeholder-shown)+#chapterInfo{color:#993318}
+#chapterRanges summary{cursor:pointer;color:#145749;font-weight:600}
+#chapterNumbers{max-height:13rem;overflow:auto;overflow-wrap:anywhere;padding-left:3em}
+#chapterNumbers li{padding:3px 6px}
+#chapterNumbers .included{background:#e5efe4;color:#145749;font-weight:bold}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-engine="licensed">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Story Spindle · Licensed Kokoro</title>
+<link rel="stylesheet" href="workbench26.css">
+<script defer src="register26.js"></script>
+<script defer src="wave26.js"></script>
+
+<script defer src="speech26.js"></script>
+<script defer src="kokoro26.js"></script>
+<script defer src="workbench26.js"></script>
+<body>
+<header><div><b>Story Spindle</b><span>Voice Designer &nbsp; / &nbsp; 2.6</span><strong>LICENSED · KOKORO 1.0</strong></div></header>
+<main>
+<nav><a href="neural.html">Neural 2.8</a><a href="natural.html">Natural 2.7</a><a href="independent.html" >Independent</a><a href="licensed.html" aria-current="page">Licensed Kokoro</a><a href="#register">Source register ↓</a></nav>
+<h1>Licensed Kokoro</h1>
+<p class="intro">Choose an English stock voice. Only the verified Kokoro v1.0 files are eligible. The voice and model credits will travel with each WAV. Use the extension or local Studio for synthesis.</p>
+<div class="grid">
+<section>
+<small>01 &nbsp; Voice</small>
+<label>Stock voice<select id="voice"></select></label>
+<label>Speed <output id="speedVal">1.00×</output><input type="range" id="speed" min="70" max="150" value="100" step="5"></label>
+<h3>Reviewed files</h3><div id="bundle"></div>
+<p>Apache 2.0 weights permit commercial use. Source credits include Koniwa and SIWIS. The publisher also reports synthetic data from closed services. Individual performer releases are unverified. No performer identity rights are granted.</p>
+<button id="credits">Save licence and credits</button>
+</section>
+<div class="stack">
+<section>
+<small>02 &nbsp; Passage</small>
+<div class="bar"><label for="words">English text</label><button id="sample" class="link">Use original example</button></div>
+<textarea id="words" rows="5" maxlength="6000" spellcheck="false" autocomplete="off" placeholder="Type a passage you have the right to use."></textarea>
+<div class="bar"><span id="length"></span><button id="erase" class="link">Clear text</button></div>
+
+<label class="confirm"><input id="consent" type="checkbox"> <span>I have the rights to this text and its intended use. It contains no private material, unauthorised performance or impersonation. I accept the documented Kokoro source limits.</span></label>
+<div class="buttons"><button class="primary" id="render">Generate speech</button><button id="play" disabled>Play</button><button id="stop" disabled>Stop</button></div>
+<div id="status" role="status">Ready · Local processing only</div>
+<canvas width="1140" height="182" aria-label="Amplitude over time"></canvas>
+<div id="progress"></div>
+</section>
+<section>
+<small>03 &nbsp; Acoustic review</small>
+<h2 id="review">No take yet</h2><div id="metrics"></div><p id="advice">The critic measures the signal. Listen to check the words before sharing.</p>
+<label class="confirm"><input id="release" type="checkbox" disabled><span>I have reviewed this take and its source. I approve saving this output for my intended use.</span></label>
+<div class="buttons"><button id="wav" disabled>Save WAV</button><button id="report" disabled>Save source report</button></div>
+<p id="digest"></p>
+</section>
+
+</div>
+</div>
+<section id="register">
+<small>Model and source register</small><h2>Where the sound comes from</h2>
+<p>Strict uses equations only. Licensed allows the reviewed Kokoro bundle. Legacy features remain in the older workspace, outside both verified workflows. A match verifies the files, not a speaker’s consent.</p>
+<p><b>Never clone human voices from the internet.</b> Only live recordings of a physically present, consenting person are allowed in the separate cloning tool. No replays, calls or virtual inputs. Do not record anyone where personal data is prohibited.</p>
+<div id="ledger"></div>
+<details><summary>Attribution and licence texts</summary><pre id="notice"></pre></details>
+<button id="registerDownload">Save register</button>
+</section>
+</main></body></html>

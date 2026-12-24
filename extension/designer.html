@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Designer · Story Spindle</title>
+<link rel="stylesheet" href="designer.css">
+<link rel="stylesheet" href="performance.css">
+<script src="designer.js" type="module"></script>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">
+<svg viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M4 14v8m7-15v22m7-26v30m7-24v18m7-13v8"/></svg>
+Story Spindle</div><span class="topTitle">Voice Designer <span class="version">2.8</span></span>
+<div class="local"><span></span>Local synthesis</div></div></header>
+<div class="wrap">
+<nav class="tabs modes" aria-label="Starting point">
+<button id="designMode" aria-pressed="true">Design a voice</button>
+<button id="cloneMode" aria-pressed="false">Clone a voice</button>
+<button id="modifyMode" aria-pressed="false">Modify a saved voice</button>
+<button id="worldMode" aria-pressed="false">International voices</button>
+<button id="accentsMode" aria-pressed="false">Accent library</button>
+<a id="actorMode" href="studio.html?mode=cast&amp;actor=1" target="_blank" rel="noopener">AI Voice Actor ↗</a>
+</nav>
+<p class="policy25"><a href="neural.html" target="_blank" rel="noopener">Independent Neural Laboratory 2.8 ↗</a> · <a href="export28.html" target="_blank" rel="noopener">Independent cast &amp; MP3 export ↗</a> · <a href="licensed.html" target="_blank" rel="noopener">Licensed Kokoro and credits ↗</a><br><b>Input rights</b> · No copyrighted or proprietary material, internet voices, replays or third-party personal information. Clone only a consenting speaker recorded live here. The older tools below can use other models outside Strict mode. <a href="rehearsal.html" target="_blank" rel="noopener">Open the isolated performance lab ↗</a></p>
+<section id="accentsBox" class="sheet" hidden>
+<div class="headline"><div><div class="eyebrow">Local profiles</div><h1>Accent library</h1></div><span class="tag" id="acCount"></span></div>
+<p id="accentStatus" role="status">Capture one speaker at a time. You can use the same accent on several characters.</p>
+<div class="acColumns">
+<section>
+<div class="eyebrow">01 · Capture</div><h2>Listen to a sample</h2>
+<label>Recording length<select id="acLevel">
+<option value="quick">Quick · 10–30 seconds</option>
+<option value="detailed">Detailed · 1–3 minutes</option>
+<option value="comprehensive">Comprehensive · 5–10 minutes</option>
+</select></label>
+<p>Choose up to 12 recordings from one speaker, 10 MiB each. Trim to at least 2 seconds per clip. Longer passages give more timing evidence.</p>
+<details id="acGuide"><summary>Read a guided passage</summary>
+<p>Read naturally. Keep the same distance from the microphone. For longer sessions, continue with your own prose and dialogue.</p>
+<blockquote>At half past four, Clara parked the car beside the old stone bridge. Across the water, a small white boat was pulling away from the far shore. “Are we too late?” she asked.</blockquote>
+<blockquote>“Not if we walk quickly.” Ben picked up the heavy brown bag and stepped into the road. The air smelled of wet earth, fresh bread and wood smoke. Somewhere in the village a clock struck five.</blockquote>
+<blockquote>There were three paths through the woods. One ran north towards the farm. Another wound between the trees, and the last went straight down to the beach. Which would you have chosen?</blockquote>
+<blockquote>By nightfall the rain had stopped. “Look there,” whispered Clara. A tiny golden light moved slowly across the dark blue sea. It vanished, then flashed twice. They had found the boat at last.</blockquote>
+</details>
+<label class="check"><input id="acPermit" type="checkbox">I have permission to use these recordings for accent analysis and any excerpts I save.</label>
+<div class="row">
+<input type="file" id="acFiles" accept="audio/*,.mp4,.webm,.m4a" multiple hidden>
+<button id="acChoose">Add recordings</button><button id="acRecord">Record microphone</button>
+</div>
+<div class="regionalPanel">
+<label class="check"><input id="acLearn" type="checkbox">Learn English pronunciation</label>
+<p>Compare spoken sounds with the expected words on this computer. Include several examples of the vowels you want to capture.</p>
+<p id="acScriptHint" hidden>Leave the transcript blank for local recognition. For better alignment, enter the exact words for each clip up to 20 seconds. Transcripts stay out of saved profiles.</p>
+</div>
+<div id="acClips"></div>
+<div class="row between"><strong id="acTime"></strong><button id="acClear" class="plain">Clear selection</button></div>
+<label class="check"><input id="acClean" type="checkbox">Reduce background noise</label>
+<label class="check"><input id="acAI" type="checkbox">Include local Gemma listening</label>
+<div class="row"><button id="acAnalyze" class="primary">Analyze accent</button></div>
+<p>Temporary audio expires after 24 hours on next use. Only an optional short excerpt stays with a saved accent.</p>
+</section>
+<section>
+<div class="eyebrow">02 · Cast</div><h2>Saved accents</h2>
+<label>Region<select id="acFilter"></select></label>
+<label>Accent<select id="acList"></select></label>
+<p id="acInfo"></p>
+<div class="row"><button id="acPreview">Hear excerpt</button><button id="acEdit">Edit</button>
+<button id="acExport">Export JSON</button><button id="acImport">Import JSON</button>
+<input type="file" id="acJson" accept=".json" hidden></div>
+<label>Apply to voice<select id="acTarget"></select></label>
+<p>Choosing a collection voice adds a copy to your shared voices when you continue. The original stays unchanged.</p>
+<div class="row"><button id="acApply" class="primary">Apply &amp; audition</button><button id="acRefresh" class="plain">Refresh libraries</button></div>
+<p>Only the chosen character supplies the voice reference. Accent settings guide the generator. Results vary by speaker and line.</p>
+</section>
+</div>
+<section id="acEditor" hidden>
+<div class="headline"><div><div class="eyebrow">Profile editor</div><h2>Review the accent</h2></div><button id="acReset">Reset estimates</button></div>
+<p id="acReport"></p>
+<div class="fields">
+<label>Accent name<input id="acName" type="text" maxlength="64" placeholder="Harbour storyteller"></label>
+<label>Region or group<input id="acRegion" type="text" maxlength="48" placeholder="West of Ireland"></label>
+<label>Pronunciation guide<select id="acPrimary"></select></label>
+<p>Check the suggested guide by ear. Region and name are labels for filing. Regional detail and final R start neutral for manual adjustment.</p>
+</div>
+<details id="acMap" class="regionalPanel">
+<summary>English pronunciation map <span id="acMapCount"></span></summary>
+<p id="acEvidence"></p>
+<p>Each example word represents a family of sounds. Leave a choice on Guide to use the regional default. Review the suggestions by ear, especially R sounds. Recognition can favour American pronunciations.</p>
+<p><strong>Hear</strong> plays George twice, first with his British pronunciation and then with this map at full strength.</p>
+<div id="acSounds" class="fields"></div>
+<button class="plain" id="acDefaults">Use guide for all sounds</button>
+</details>
+<div id="acValues" class="fields"></div>
+<label class="check" id="acKeepBox"><input id="acKeep" type="checkbox">Save a listening excerpt of up to 15 seconds locally</label>
+<div class="row"><button id="acSave" class="primary">Save accent</button><button id="acCopy">Save as new</button><button id="acCancel" class="plain">Close editor</button></div>
+<p id="acFeedback" role="status"></p>
+</section>
+</section>
+<section id="worldBox" class="sheet" hidden>
+<div class="headline"><div><div class="eyebrow">Local collection</div><h1>International voices</h1></div><span class="tag" id="worldCount"></span></div>
+<p>Hear the same line in every voice. Add a favourite to your shared library to fine-tune it or cast it in Reader and Studio.</p>
+<div class="worldFilters">
+<label>Country or region<select id="worldRegion"></select></label>
+<label>Voice presentation<select id="worldGender"><option value="">All voices</option><option>Feminine</option><option>Masculine</option></select></label>
+<label>Collection<select id="worldKind"><option value="">All collections</option><option>Character</option><option>Kokoro</option></select></label>
+<label>Search<input type="text" id="worldFind" placeholder="Name or accent"></label>
+</div>
+<div class="worldLine"><span id="worldText"></span><p>Character accents are generated interpretations. Listen before casting. Kokoro voices are also available directly in Standard mode.</p></div>
+<div id="worldStatus" role="status"></div>
+<div id="worldCards"></div>
+</section>
+<section class="sheet" id="importBox" hidden>
+<div class="headline"><div><div class="eyebrow">New voice family</div><h2>Capture a speaker</h2></div><span class="tag">Local only</span></div>
+<div class="importGrid">
+<div>
+<p role="alert" class="policy25"><b>WARNING · Local live voices only</b><br>Never clone a human voice from the internet, a file, a call or a replay. No virtual inputs. The speaker must be physically present and explicitly consent to cloning and each intended use. Use original, unprotected speech. If unsure, stop.</p>
+<p>Use a physical microphone. Record 2–55 seconds without music or other people. Older imports without live capture history are unavailable.</p>
+<label class="check permission"><input type="checkbox" id="consent">I have documented consent from the local speaker and the right to use this material. No protected or remote source is involved.</label>
+<label class="check"><input id="advancedImport" type="checkbox" checked>Advanced Cloning · suggest a clear passage</label>
+<button class="primary" id="record">Record microphone</button>
+<p id="captureStatus" role="status"></p>
+</div>
+<div id="instructions"><strong>From recording to character</strong>
+<ol><li>Mark a passage on the waveform.</li><li>Compare the selection with the cleaned audio.</li><li>Name the family, then audition new lines and create variations.</li></ol>
+<p>Saving keeps the full source audio and the prepared reference on this computer. No video is kept.</p></div>
+<div id="cut" hidden>
+<div class="row between"><strong id="filename"></strong><output id="length"></output></div>
+<canvas id="wave" width="1200" height="160" aria-label="Drag to select audio or use the start and end fields"></canvas>
+<div class="row times"><label>Start (s)<input id="start" type="number" min="0" step=".01"></label><label>End (s)<input id="end" type="number" min="0" step=".01"></label><button id="selection">Play selection</button></div>
+<p id="quality"></p>
+<div class="row"><button id="bestSpan">Find best passage</button><span id="spanInfo"></span></div>
+<label><span class="traitTop">Noise reduction<output id="cleanValue" for="cleanup"></output></span><input id="cleanup" type="range" min="0" max="100" value="25"></label>
+<div class="row"><label class="check"><input type="checkbox" id="trim" checked>Shorten long silences</label><label class="check"><input type="checkbox" id="normalize" checked>Normalize level</label></div>
+<div class="row"><button id="prepare">Prepare reference</button><button id="clean" hidden>Play prepared</button></div>
+<p id="preparedInfo"></p>
+<label>Family name<input type="text" id="familyName" maxlength="64" placeholder="e.g. Elizabeth"></label>
+<div class="profileChoices">
+<label class="check"><input type="checkbox" id="autoProfile" checked>Analyze all 24 sliders when I save this family</label>
+<label class="check"><input type="checkbox" id="autoAI" checked>Include local Gemma listening for age and delivery</label>
+</div>
+<button class="primary" id="createFamily">Save family &amp; modify voice</button>
+<p>Both the full source audio and the prepared clip will be saved locally.</p>
+</div>
+</div>
+</section>
+<section class="sheet" id="modifyBox" hidden>
+<div class="headline"><div><div class="eyebrow">Voice family</div><h2 id="familyTitle">Choose a reference</h2></div><button class="plain" id="neutral">Reset to reference</button></div>
+<div class="modifyGrid">
+<div><label>Starting voice<select id="starting"></select></label>
+<div class="row"><button id="hearSource">Original audio</button><button id="hearRef">Play reference</button></div>
+<p id="familyNote"></p></div>
+<div class="fields" id="weights"></div>
+</div>
+<div id="clonePanel" hidden>
+<label class="check"><input type="checkbox" id="advanced"><strong>Advanced Cloning</strong></label>
+<p>Keep the original recording as the voice source for new lines. Higher detail takes longer to generate.</p>
+<div id="cloneFields" class="fields">
+<div>
+<strong>Supporting recordings</strong>
+<p>Choose up to three other prepared clips of the same person. Check each match by ear. The combined reference uses up to 15 seconds.</p>
+<div id="cloneRefs"></div>
+<button id="checkBlend">Check &amp; listen</button>
+<p id="blendInfo" role="status"></p>
+</div>
+<div id="cloneGuide">
+<strong>Transcript guidance · optional</strong>
+<p>Play the starting reference and enter its exact words, including punctuation. Correct any mistakes in the local English draft.</p>
+<textarea id="refText" aria-label="Starting reference transcript" rows="3" maxlength="500" placeholder="Words spoken in the starting reference"></textarea>
+<div class="row"><button id="draftText">Draft in English</button><button id="guidePlay">Play reference</button></div>
+<label class="check"><input type="checkbox" id="useText">I’ve checked the transcript. Use it for this voice.</label>
+</div>
+<p id="cloneRegional" hidden>Regional uses the reference audio for tone and the accent map for pronunciation. Transcript guidance is available with Classic.</p>
+</div>
+</div>
+<details id="transferBox">
+<summary>Apply a saved accent <span id="acActive"></span></summary>
+<div class="row"><button id="acOpen">Open accent library</button><button id="acReload">Refresh accents</button></div>
+<div class="fields">
+<label>Saved accent<select id="acFirst"></select></label>
+<label>Blend with<select id="acSecond"></select></label>
+</div>
+<div id="acAdjust" hidden>
+<div class="regionalPanel">
+<label>Pronunciation engine<select id="acEngine"><option value="classic">Classic · expressive direction</option><option value="regional">Regional · English speech sounds</option></select></label>
+<p id="acEngineNote" hidden>Regional applies individual speech sounds. Kokoro characters keep their original voice style. Other voices use local tone conversion. Pitch and audio effects remain active. Free-form direction, acting cues and age prompts require Classic.</p>
+<p id="acEngineWarning" role="status" hidden></p>
+</div>
+<p>These settings temporarily replace Accent Designer and Accent preservation. Use Identity preservation above to control resemblance. Keep Modification strength above zero to hear changes.</p>
+<label class="check"><input type="checkbox" id="acOnly">Pronunciation only · keep rhythm and intonation</label>
+<div class="fields" id="acWeights"></div>
+<p>Preservation and pronunciation guide the model. Rhythm transfer also adjusts pace, pauses and sustained sounds in the audio. Listen to both versions before saving a new voice.</p>
+</div>
+</details>
+<section class="profilePanel" aria-label="Voice profile">
+<div class="row profileHead">
+<div class="eyebrow">Voice profile</div><span id="engine" class="tag" hidden></span>
+<button id="analyze">Analyze voice</button>
+<details id="analysisOptions"><summary>Analysis options</summary>
+<label class="check"><input type="checkbox" id="useAI" checked>Include local Gemma listening</label>
+<p>These additional recordings inform the slider estimates only. Choose supporting recordings separately under Advanced Cloning.</p>
+<div id="companions"></div>
+</details></div>
+<p role="status" id="profileStatus"></p>
+<div id="profileResult" hidden>
+<p id="interpretation"></p>
+<div id="accentReport" class="row"><p id="heardAccent"></p><button id="acceptAccent">Apply suggestion</button></div>
+<div id="measurements"></div>
+<div class="row profileActions">
+<button id="saveProfile">Save edits</button><button id="loadProfile">Load edits</button>
+<button id="exportProfile">Export JSON</button>
+<button id="compareProfile" aria-expanded="false" aria-controls="profileTable">Compare all 24</button>
+</div>
+<div id="profileTable" hidden></div>
+<p id="profileAction" role="status"></p>
+</div>
+</section>
+</section>
+</div>
+<main class="wrap" id="workspace">
+<section class="sheet editor">
+<div class="headline"><div><div class="eyebrow">01 &nbsp; Character</div><h1>Shape the voice</h1></div><button id="reset" class="plain">Reset preset</button></div>
+<fieldset id="settings" disabled>
+<div class="fields mainFields">
+<label>Character preset<select id="preset"></select></label>
+<label>Voice presentation<select id="gender"></select></label>
+<label>Accent<select id="accent"></select></label>
+<label>Accent strength<select id="strength"></select></label>
+</div>
+<details id="accentBox">
+<summary>Accent Designer <span id="accentSummary"></span></summary>
+<div class="fields">
+<label>Spoken language<select id="language"></select></label>
+<label>Secondary influence<select id="secondary"></select></label>
+</div>
+<div id="mixAccentBox" hidden><label><span class="traitTop">Accent blend<output for="accentMix" id="mixRatio"></output></span>
+<input type="range" id="accentMix" min="0" max="100" value="30"></label></div>
+<div id="accentSliders" class="fields"></div>
+<p id="accentHint"></p>
+<button class="plain" id="resetAccent">Reset accent controls</button>
+</details>
+<div class="row between">
+<label class="check"><input type="checkbox" id="lock">Keep reference voice</label>
+<button id="mixer" type="button" class="plain" aria-expanded="false" aria-controls="blend">Blend settings</button>
+</div>
+<div id="referenceBox" hidden><label>Saved voice reference<select id="reference"></select></label><p>Keep the speaker as a guide while changing age, tone or delivery.</p></div>
+<div id="blend" hidden>
+<div class="row"><label>Blend with preset<select id="blendTarget"></select></label><label>Amount<select id="ratio"><option>25%</option><option selected>50%</option><option>75%</option></select></label><button id="mix">Blend</button></div>
+<p>Mix the 24 slider settings. Voice presentation and accent stay unchanged.</p></div>
+<div class="tabs" id="groups" role="group" aria-label="Slider groups"></div>
+<div id="legend" hidden><span>◆</span> Original estimate <span class="muted">•</span> Lock a setting to keep it during changes.
+<button id="unlock" class="plain">Unlock all</button></div>
+<div id="traits"></div>
+<label id="ageBox" class="check" hidden><input type="checkbox" id="ageEnabled">Set a target age</label>
+<label>Extra direction <span class="muted">Optional</span><textarea id="notes" maxlength="140" rows="2" placeholder="A hint of dry humour, as if sharing a secret"></textarea></label>
+<details id="brief"><summary>Voice direction</summary><p id="description"></p></details>
+</fieldset>
+</section>
+<div class="side">
+<section class="sheet">
+<div class="eyebrow">02 &nbsp; Audition</div>
+<div class="headline"><h2>Compare takes</h2><span class="tag">Local audio</span></div>
+<div class="tabs" id="qualityModes" role="group" aria-label="Voice quality">
+<button data-quality="original" aria-pressed="false">Original</button>
+<button data-quality="fidelity" aria-pressed="true">High Fidelity</button>
+<button data-quality="character" aria-pressed="false">Character</button>
+</div>
+<p id="qualityHint" aria-live="polite"></p>
+<label>Spoken line<textarea id="line" rows="3" maxlength="220">The harbour lights were fading. We had just enough time to turn back.</textarea></label>
+<div class="row" id="benchmarks"><span>Original UK voices</span>
+<button id="george" aria-label="Hear this line in George’s original voice">▶ George</button>
+<button id="isabella" aria-label="Hear this line in Isabella’s original voice">▶ Isabella</button></div>
+<p id="languageNote" hidden></p>
+<div id="director"></div>
+<label class="check"><input id="monitor" type="checkbox" checked> Voice Quality Monitor</label>
+<label id="compareBox" class="check" hidden><input id="compare" type="checkbox" checked><span id="compareLabel">Also generate an unmodified clone for comparison</span></label>
+<label id="classicBox" class="check" hidden><input id="classicCompare" type="checkbox">Compare with v1.7 using the same edits and seed</label>
+<label id="comparisonOptions" hidden>Compare against<select id="comparisonType"><option value="original">Original · bypass all edits</option><option value="accent">Same edits · remove accent only</option></select></label>
+<div class="generate"><select id="count" aria-label="Number of takes"><option value="1">1 take</option><option value="2">2 takes</option><option value="3" selected>3 takes</option></select><button class="primary" id="generate" disabled>Generate auditions</button></div>
+<div id="status" role="status">Connecting to your voice library…</div>
+<p id="takeSource" hidden></p>
+<div class="row" id="comparison" hidden><button id="basePlay">Play unmodified clone</button><button class="plain" id="baseSave">Save clone</button></div>
+<details id="comparisonMonitor" class="sp-report" hidden><summary>Comparison quality report</summary><p></p></details>
+<details class="regionalPanel" id="acResults" hidden open><summary>Pronunciation in this take</summary>
+<p id="acRoute"></p><p id="acChanged"></p><p id="acIPA"></p></details>
+<div id="takes"></div>
+<div id="takeMonitor" class="sp-report" hidden aria-live="polite"></div>
+<div id="saveBox" hidden>
+<button id="master" class="plain">Download selected WAV · 48 kHz / 24-bit</button>
+<label>Voice name<input id="name" type="text" maxlength="64" placeholder="Name this voice"></label>
+<button class="primary" id="save" disabled>Save selected take</button>
+</div>
+</section>
+<section class="sheet">
+<div class="eyebrow">03 &nbsp; Shared library</div>
+<div class="headline"><h2>Saved voices</h2><button class="plain" id="refresh">Refresh</button></div>
+<p>Available to Reader and Studio on this computer.</p>
+<div id="library" hidden>
+<label>Voice family<select id="family"></select></label>
+<label>Voice<select id="list"></select></label>
+<div class="row"><button id="preview">Listen</button><button id="recall">Load settings</button><button id="use">Use as reference</button></div>
+<p id="info"></p>
+<button id="variation">Create a variation</button>
+<div id="tree"></div>
+</div>
+<p id="empty">Your first saved audition will appear here.</p>
+</section>
+</div>
+</main>
+<footer class="wrap">Voice traits guide the performance. Apparent age, accent and expression can vary between takes.</footer>
+<audio id="player" preload="none"></audio>
+</body>
+</html>

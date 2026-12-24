@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<body style="background:#f3f5f5">
+<div class="kix-appview-editor"><canvas></canvas></div>
+<iframe class="docs-texteventtarget-iframe" style="position:absolute;left:-9999px"></iframe>
+<script>
+const text = "Skip me. A quiet train left London shortly before noon.\r\nIt stopped at the next station. Last passage.";
+const frame = document.querySelector("iframe");
+const doc = frame.contentDocument;
+const target = doc.createElement("div");
+target.setAttribute("role", "textbox");
+target.contentEditable = "true";
+doc.body.append(target);
+let start, end;
+function setCursor(a, b = a) {
+  target.focus();
+  start = a;
+  end = b;
+}
+function positions() { return [start,end]; }
+target.addEventListener("keydown", event => {
+  if (event.keyCode === 65 && event.ctrlKey) setCursor(0,text.length);
+  else if (event.keyCode === 35 && event.ctrlKey && event.shiftKey) end = text.length;
+  else if (event.keyCode === 37) {
+    if (start === end) start = Math.max(0, start - 1);
+    end = start;
+  } else throw new Error("Unexpected key");
+  event.preventDefault();
+});
+target.addEventListener("copy", event => {
+  if (window.blocked || start !== end) event.preventDefault();
+  if (!window.blocked && start !== end) event.clipboardData.setData("text/plain", text.slice(start,end));
+});
+</script>

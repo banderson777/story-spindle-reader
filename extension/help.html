@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Spindle Reader · Quick start</title>
+<style>
+  body{margin:0;background:#f4f3ec;color:#153f3b;font:16px/1.6 "Segoe UI",sans-serif}
+  main{max-width:680px;margin:5vh auto;padding:30px}
+  header{display:flex;align-items:center;gap:14px;font:700 22px Georgia,serif}
+  h1{font:normal 40px/1.12 Georgia,serif;margin:34px 0 10px;letter-spacing:-1px}
+  article{padding:10px 30px 24px;background:#fffef9;box-shadow:0 4px 16px #0e322c0b;border:1px solid #dde4d8;border-radius:18px}
+  p{color:#446560} h2{font-size:18px;margin:24px 0 5px} h2+p{margin-top:6px}
+  a{color:#106959;font-weight:600}
+  kbd{font:600 14px "Segoe UI",sans-serif;border-radius:5px;background:#ebf2eb;padding:3px 8px;white-space:nowrap}
+  small{margin-left:auto;font:600 13px "Segoe UI",sans-serif;color:#496865}
+  details{margin-top:14px;font-size:14px} summary{cursor:pointer;font-weight:600}
+  footer{margin-top:22px;font-size:14px;color:#446560}
+</style>
+<main>
+<header><img src="icon48.png" width="44" height="44" alt=""> Story Spindle Reader <small>Version 4.8</small></header>
+<p><a href="neural.html" target="_blank" rel="noopener">Independent Neural Laboratory 2.8 ↗</a> · <a href="licensed.html" target="_blank" rel="noopener">Licensed Kokoro and credits ↗</a></p><p>Choose Strict for independent English speech. Neural 2.8 uses only locally generated synthetic training plans. Natural 2.7 and Classic 2.6 remain model-free. Confirm your text rights each time. Standard uses local Kokoro. Storyteller and Full Cast are separate workflows.</p>
+<h1>Listen from your cursor</h1>
+<article><h2>Save an MP3 or WAV</h2><p>Highlight text or position your cursor, press Alt+R and choose <strong>Export audio · MP3 or WAV</strong>. Use <strong>Load whole tab</strong> to include text before the cursor. For a single file, choose <strong>Selected chapters · one file</strong> and enter <code>1-3, 6</code>. Open <strong>Show chapter numbers and titles</strong> to check which chapters will be read. Numbering starts at 1 and includes an Opening or Prologue. Each selected chapter plays once in manuscript order. Choose <strong>Change folder</strong> under Save to. Reader remembers your selection on this Windows account. Confirm the source, then export.</p><p><a href="export28.html" target="_blank" rel="noopener">Cast and export pasted text ↗</a></p></article>
+<article><h2>WARNING · Strict source policy</h2>
+<p>Never use copyrighted or proprietary information, recordings, voices, text, artwork or private data. Never clone a human voice from the internet. Only clone a speaker physically present and recorded live on this computer with explicit documented consent. No files, replays, calls or virtual microphones. If uncertain, stop.</p>
+<p><a href="rehearsal.html">Open the isolated performance lab</a> for sound created from equations without recordings, manuscripts or voice models. The only exception for reviewed third-party speech weights is the registered Kokoro v1.0 bundle. Its terms do not cover your inputs or anyone’s identity.</p></article>
+<p>Open a Google Doc in Chrome. Reload documents that were open during installation. No document script or Google account permissions are needed.</p>
+<article>
+<h2>1. Choose where to start</h2>
+<p>Click in the document to read to the end of the current tab. Highlight a passage to hear just that selection.</p>
+<h2>2. Open the reader</h2>
+<p>Click the Story Spindle Reader icon in Chrome <span id="shortcut"></span>. Pin the icon from Chrome’s Extensions menu for quick access. <a id="keys" href="chrome://extensions/shortcuts">Change shortcut</a></p>
+<h2>3. Pick a reading mode</h2>
+<p><b>Standard</b> plays locally with 20 US and 8 UK Kokoro voices. Click <b>Read from here</b> to pick up edits or move to a new position.</p>
+<p><b>Storyteller</b> opens a tab for expressive narration. Choose your narrator, style and expression level. Press Play to direct and read the current chapter, then continue through the rest.</p>
+<p><b>Full Cast</b> assigns characters to dialogue. Choose <b>Load whole tab</b> for the complete active Docs tab, then <b>Analyze manuscript</b>. Review uncertain lines and change each character’s voice. Pick a chapter, a range such as <code>1-3, 6</code> or the whole loaded book for WAV or MP3 export.</p>
+<p><a href="studio.html">Open the audiobook studio</a> to work from a local TXT or Markdown file.</p>
+<details><summary>How do I review emotional delivery?</summary>
+<p>In <a href="studio.html?mode=cast&amp;actor=1" target="_blank">AI Voice Actor</a>, select <strong>Natural Actor</strong> and the <strong>Professional</strong> evaluation level. Load a scene and choose <strong>Direct full cast</strong>. Choose a line and open <strong>Performance critic &amp; takes</strong>. Compare takes, inspect the emotional timeline and listen. Short or whispered lines can be hard to assess.</p>
+<p>Choose <strong>Train my critic</strong> to compare two takes or practise with the 100 benchmark scenes. Enable personal ranking to apply your choices. The final 20 scenes are reserved for testing. All analysis runs locally. Standard keeps the v2.1 critic.</p></details>
+<details><summary>How do I direct a natural performance?</summary>
+<p>Choose <a href="studio.html?mode=cast&amp;actor=1" target="_blank">AI Voice Actor</a>, load a scene and choose <strong>Direct full cast</strong>. Use <strong>Natural Actor</strong> for expressive performance, <strong>Quick Read</strong> for proofreading or <strong>Director’s Cut</strong> for automatic review. Classic keeps the earlier workflow.</p>
+<p>Choose a line to see the character’s intention. Under <strong>Character psychology</strong> enter relationships and personality, then direct again. Adjust <strong>Natural acting controls</strong> or choose <strong>Compare takes</strong>. The critic estimates how well the sound fits its targets. Listen before choosing a take. Enable <strong>Listening preferences</strong> to apply your feedback. A negative pause in the script overlaps two lines.</p>
+</details>
+<details><summary>How do I track who speaks and when?</summary>
+<p>Open <a href="studio.html?mode=cast&amp;actor=1" target="_blank">AI Voice Actor</a> and choose <strong>Try example</strong> and <strong>Load scene</strong>. From Google Docs, start with <strong>Full Cast</strong>. Choose <strong>Direct full cast</strong> to suggest speakers, performance and pauses. The model runs locally. Turn off <strong>Direct scenes with local Gemma AI</strong> to use text cues alone.</p>
+<p>Assign voices under <strong>Cast</strong>. Check <strong>Needs review</strong> for uncertain speakers. Unknown lines use the narrator until assigned. Select <strong>Time performances</strong> to measure each passage from the audio. Filter by speaker, jump between turns and save the cue sheet or WebVTT for the same range as your WAV.</p>
+</details>
+<details><summary>How do I train Professional Performance Learning?</summary><p>Open <strong>Voice Designer → AI Voice Actor → Professional Performance Learning</strong>. Exclude all copyrighted, proprietary and personal material. Use non-identifying codes. Register documented permission, analyse only eligible recordings, review each transcript and approve at least two different training scripts. Train a version, load a scene and enable learning under <strong>Direction</strong>. Keep a separate set of test scripts. Use Permissions to revoke a grant. This cannot recall exported copies.</p></details><details><summary>How do I try Human Performance Engine 2.3?</summary><p>In Voice Designer, open <strong>AI Voice Actor</strong>. Load a scene, choose <strong>Human Conversation</strong> and direct the full cast. Select a line to adjust physical state, voice history and expression. Compare engines or try a blind listening test with a recording that meets the strict source rule. Choose <strong>Off</strong> to use your previous workflow.</p></details><details><summary>How do I create voices?</summary>
+<p>In <strong>Emotion &amp; Performance Director</strong>, blend feelings and set pauses, or use <strong>Suggest from context</strong>. Save a performance to use with another character. The Voice Quality Monitor flags possible issues for listening review.</p>
+<p>In <strong>Compare takes</strong>, choose <strong>Original</strong> to bypass changes, <strong>High Fidelity</strong> for gentler processing or <strong>Character</strong> for the full range. Enter an English sentence and press <strong>George</strong> or <strong>Isabella</strong> to hear the stock voice on that line. Download a selected take as 48 kHz / 24-bit WAV or save it in your shared library.</p>
+<p><a href="designer.html" target="_blank">Open Voice Designer 2.8</a>. Under <strong>Accent library</strong>, follow the live recording and consent requirements. Choose <strong>Learn English pronunciation</strong> to compare and edit individual sounds. After analysis, check the guide and use <strong>Hear</strong> on the pronunciation map. Save an accent and select a target voice. Use <strong>Apply &amp; audition</strong> to compare takes. <strong>Regional</strong> applies the sound map to English. Choose <strong>Classic</strong> for expressive prompts or other languages. Matching is approximate.</p><p> Under <strong>International voices</strong>, listen to a sample and choose <strong>Add &amp; modify</strong>. Open <strong>Accent Designer</strong> to blend two pronunciation styles. Lower accent preservation to change a saved voice’s accent.</p>
+<p>Open <strong>Emotion &amp; Performance Director → Voice identity &amp; natural performance</strong> to lock a voice, shape ten speech traits or record a delivery for the current words. Confirm permission before recording. Start with one comparison and check it by ear. Extra attempts and identity matching are optional. In Reader, use <strong>Long-form voice review</strong> to check a chapter, carry emotional cues between scenes or redo one passage.</p><p><strong>Advanced Cloning</strong> suggests a clear passage and lets you add three more recordings of the same speaker. Use <strong>Check &amp; listen</strong> before generating. For transcript guidance, play the starting reference, correct the local draft and confirm the exact words. Generate two or three takes with the monitor enabled. A star suggests a take when speaker scores are available. Listen before saving. Keep the source recordings in your library for new lines.</p><p>To clone a consenting speaker recorded live on this computer, choose a clear 2–15 second passage and prepare it before saving a family. Automatic profiling positions 24 controls. For existing recordings, choose <strong>Modify a saved voice → Analyze voice</strong>. Diamonds show the original estimates. Lock settings you want to keep and compare your edits with the starting voice. Save a take and refresh the voice list in Reader or Studio’s Sound studio. Choose VoxCPM2 for custom voices.</p></details>
+<details><summary>Why is expressive playback slower?</summary>
+<p>Gemma directs scenes through local Ollama. VoxCPM2 loads afterwards and renders the lines on the GPU. The first chapter may take several minutes. Test a short selection first. Use Kokoro draft to check the cast quickly.</p></details>
+<details><summary>What if no text appears?</summary>
+<p>Let the document load, click in a body paragraph and retry. Make sure you are in the standard Google Docs editor and copying is allowed. Try highlighting a short phrase. If you updated the extension, reload your Doc.</p></details>
+<details><summary>What happens to my text?</summary>
+<p>Capture uses an in-memory copy and leaves the system clipboard alone. Whole-tab capture can move the cursor to the beginning. Standard saves voice and speed. The studio also saves casting, scene notes and generated audio locally. Use the controls at the bottom of the studio to clear these. Voice references and exports are separate.</p></details>
+</article>
+<footer>Keep the local Kokoro files available. If Chrome cannot find the Windows voice helper, run Setup Reader.cmd in the project folder once.</footer>
+</main>
+<script src="help.js"></script>
+</html>
