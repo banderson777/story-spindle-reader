@@ -16,7 +16,8 @@
     return result;
   }
   // RIFF INFO tags stay with the audio, including when the JSON receipt is kept separately.
-  function wav(samples,notice){
+  function wav(samples,notice,rate=24000){
+    if(![24000,48000].includes(rate))throw Error("Invalid WAV rate.");
     const credit=encoder.encode(notice+"\0"),length=credit.length+(credit.length%2);
     const bytes=samples instanceof Blob?samples.size:samples.byteLength;
     if(bytes+36+20+length>0xffffffff)throw Error("Export a chapter at a time.");

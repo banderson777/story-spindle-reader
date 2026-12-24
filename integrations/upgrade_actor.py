@@ -42,6 +42,21 @@ def independent_output28(body):
 
 """.replace("\n",newline)
         text=once(text,start,bridge+start)
+    if rel=="studio/server.py" and '"/voice29.html"' not in text:
+        text=once(text,'"/export28.html", "/icon48.png"',
+            '"/export28.html", "/voice29.html", "/engine29.js", "/icon48.png"')
+    if rel=="studio/server.py" and '"/voice30.html"' not in text:
+        text=once(text,'"/engine29.js", "/icon48.png"',
+            '"/engine29.js", "/voice30.html", "/waveform30.js", "/lab30.js", "/icon48.png"')
+    if rel=="studio/server.py" and '"/voice31.html"' not in text:
+        text=once(text,'"/lab30.js", "/icon48.png"',
+            '"/lab30.js", "/voice31.html", "/purity31.js", "/icon48.png"')
+    if rel=="studio/server.py" and '"/voice32.html"' not in text:
+        text=once(text,'"/purity31.js", "/icon48.png"',
+            '"/purity31.js", "/voice32.html", "/context32.js", "/weights32.js", "/actor32.js", "/icon48.png"')
+    if rel=="studio/server.py" and '"/voice33.html"' not in text:
+        text=once(text,'"/actor32.js", "/icon48.png"',
+            '"/actor32.js", "/voice33.html", "/resonance33.js", "/weights33.js", "/icon48.png"')
     return text
 
 

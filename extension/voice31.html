@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-engine="purity">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Story Spindle · Voice Purity &amp; Acoustic Restoration</title>
+<link rel="stylesheet" href="workbench26.css">
+<link rel="stylesheet" href="natural27.css">
+<script defer src="register26.js"></script>
+<script defer src="wave26.js"></script>
+<script defer src="english26.js"></script>
+<script defer src="speech26.js"></script>
+<script defer src="speech27.js"></script>
+<link rel="stylesheet" href="neural28.css">
+<script defer src="neural28.js"></script>
+<script defer src="engine29.js"></script>
+<script defer src="purity31.js"></script><script defer src="waveform30.js"></script>
+<script defer src="lab30.js"></script>
+<script defer src="course28.js"></script>
+<script defer src="lab27.js"></script>
+
+<script defer src="workbench26.js"></script>
+<body>
+<header><div><b>Story Spindle</b><span>Voice Designer &nbsp; / &nbsp; 3.1</span><strong>STRICT · LOCAL TRAINING</strong></div></header>
+<main>
+<nav><a href="voice33.html">Resonance 3.3</a><a href="voice32.html">Neural Voices 3.2</a><a href="voice31.html" aria-current="page">Voice Purity 3.1</a><a href="voice30.html">Waveform 3.0</a><a href="voice29.html">Natural Voice 2.9</a><a href="neural.html">Neural 2.8</a><a href="natural.html">Natural 2.7</a><a href="independent.html">Classic 2.6</a><a href="licensed.html">Licensed Kokoro</a><a href="export28.html" target="_blank" rel="noopener" id="openCast28">Cast &amp; MP3 export ↗</a><a href="#register">Source register ↓</a></nav>
+<div class="bar"><h1>Voice purity &amp; acoustic restoration</h1><a class="jump" href="#lab">Naturalness Laboratory 3.1 ↓</a></div>
+<p class="intro">Choose a voice, direct a passage and listen. Try Clean for everyday reading. Compare all three treatments in the laboratory. All 84 controls work locally. Use an UPPERCASE word to guide emphasis. The independent engines learn only from original numerical exercises.</p>
+<section id="course"><details><summary>Independent Training Source Register · <span id="epoch"></span></summary>
+<p>Two controllers guide timing and sound transitions. Clean and Studio Clean use a new network trained on consonant releases and short bursts. Original uses the 3.0 checkpoint at the same pass count. The new waveform network learns sample corrections from 9,216 original synthetic windows. It checks 3,072 windows from two held-out lines. A checkpoint must improve on the previous error and the untreated signal. Judge the performance by ear.</p>
+<div class="buttons"><button id="train28">Train 4 more passes</button><button id="rollback28">Roll back</button><button id="clear28" class="link">Delete local checkpoint</button><button class="link" id="proof28">Save training report</button></div>
+<div id="trainNote" role="status"></div>
+</details></section>
+<div class="grid">
+<section>
+<small>01 &nbsp; Voice</small>
+<label>Synthesis mode<select id="synthesis"><option>Classic</option><option>Natural</option><option selected>Neural</option><option>Neural Master</option></select></label>
+<p id="mode30"></p>
+<label>Acoustic treatment<select id="treatment"><option>Original</option><option selected>Clean</option><option>Studio Clean</option></select></label>
+<p id="treatmentNote"></p>
+<label class="confirm"><input type="checkbox" id="gpu30"><span>Try local WebGPU for waveform inference. CPU fallback is automatic.</span></label>
+<label>Independent preset<select id="voice"></select></label>
+<p id="identity29"></p>
+<label>Speed <output id="speedVal">1.00×</output><input type="range" id="speed" min="70" max="150" value="100" step="5"></label>
+<p>Open the waveform controls to shape the sound. Double-click a slider to restore its preset value.</p>
+<div id="controls"></div>
+<details id="gestures"><summary>Breathing &amp; expression cues</summary>
+<p>Set strength and frequency from 0 to 100. Cues occur only in suitable phrases. Zero disables a cue.</p>
+<div id="effects"></div></details>
+<div class="buttons"><button id="reset">Reset</button><button id="saveDesign">Save design</button></div>
+<label class="file">Load numerical design<input id="loadDesign" type="file" accept=".json"></label>
+<button id="reader26" hidden>Use in Google Docs</button>
+<p id="profileNote">Design files contain controls only. No named actors or recordings.</p>
+</section>
+<div class="stack">
+<section>
+<small>02 &nbsp; Performance</small>
+<div class="directions">
+<label>Primary emotion<select id="lead"></select></label>
+<label>Secondary emotion<select id="shade"></select></label>
+<label>Blend <output id="mixVal">0%</output><input id="blend" type="range" min="0" max="100" value="0"></label>
+<label>English pronunciation<select id="region"><option>Preset</option><option>Irish</option><option>Australian</option><option>General</option><option>Southern British</option><option>American</option></select></label>
+</div>
+<p>Auto follows word and phrase cues. Choose a primary emotion for a steady direction. Regional pronunciation is approximate.</p>
+<div class="bar"><label for="words">English text</label><button id="sample" class="link">Use original example</button></div>
+<textarea id="words" rows="5" maxlength="6000" spellcheck="false" autocomplete="off" placeholder="Type a passage you have the right to use."></textarea>
+<div class="bar"><span id="length"></span><button id="erase" class="link">Clear text</button></div>
+<details id="dictionary"><summary>Pronunciation editor</summary><p>Use one entry per line. For example, river = R IH V ER</p><textarea id="rules" rows="3" maxlength="4000" aria-label="Pronunciation rules" spellcheck="false"></textarea>
+<p id="codes"></p><p id="guess"></p><div id="phones"></div></details>
+<label class="confirm"><input id="consent" type="checkbox"> <span>I have the rights to this original text and its intended use. It contains no copyrighted, proprietary or private material, unauthorised performance or impersonation. I am using original, unprotected input.</span></label>
+<div class="buttons"><button class="primary" id="render">Generate speech</button><button id="play" disabled>Play</button><button id="stop" disabled>Stop</button></div>
+<div id="status" role="status">Ready · Local processing only</div>
+<canvas width="1140" height="182" aria-label="Amplitude over time"></canvas>
+<div id="progress"></div><div id="phrasing"></div>
+</section>
+<section id="inspector30" hidden>
+<small>Sound inspection</small>
+<div class="bar"><h2>Pitch and spectrum</h2><output id="at30"></output></div>
+<canvas id="pitch30" width="1140" height="220" aria-label="Planned pitch, breath marks and cursor"></canvas>
+<label>Inspect a moment<input type="range" min="0" max="1000" id="position30"></label>
+<canvas id="spectrum30" width="1140" height="240" aria-label="Measured spectrum and harmonic peaks"></canvas>
+<p id="harmonics30"></p><p id="pauses30"></p>
+<h3>Artifact check</h3><p id="summary31"></p><div class="buttons" id="issues31"></div>
+</section>
+<section>
+<small>03 &nbsp; Acoustic review</small>
+<h2 id="review">No take yet</h2><div id="metrics"></div><p id="advice">The critic measures the signal. Listen to check the words before sharing.</p>
+<label class="confirm"><input id="release" type="checkbox" disabled><span>I have reviewed this take and its source. I approve saving this output for my intended use.</span></label>
+<div class="buttons"><button id="wav" disabled>Save WAV</button><button id="report" disabled>Save source report</button></div>
+<p id="digest"></p>
+</section>
+<section><small>04 &nbsp; Synthetic examples</small><h2>Build a practice set</h2>
+<p>Generate 36 original examples using twelve independent voices and three lines. The WAV and matching JSON include time-aligned examples for local testing or calibration. No project text or personal settings enter the set.</p>
+<button id="batch">Generate 36 examples</button></section>
+</div>
+</div>
+<section id="lab" aria-label="Naturalness Laboratory 3.1"></section>
+<section id="chapter30"><small>Long-form listening</small>
+<h2>Audition a chapter</h2>
+<p>Paste an original, cleared chapter. Listen in sections using the current voice and direction. Text stays in this tab and never enters training.</p>
+<textarea id="longText30" rows="4" maxlength="60000" aria-label="Original chapter" spellcheck="false" autocomplete="off"></textarea>
+<label class="confirm"><input type="checkbox" id="approve30">I confirm this original chapter contains no protected, private or proprietary material and I have permission to use it.</label>
+<div class="buttons"><button id="start30">Listen from start</button><button id="pause30">Pause</button><button id="skip30">Next section</button><button id="stop30">Stop</button><button id="erase30" class="link">Clear chapter</button></div>
+<p id="longNote30" role="status"></p></section>
+<section id="register">
+<small>Model and source register</small><h2>Where the sound comes from</h2>
+<p>Strict uses original equations, two local controllers and an independent neural waveform model. No microphone, downloaded voices, external weights, manuscripts or benchmarks enter training. The 2.6 register records the original source policy. Use the training report above for this model’s provenance. Licensed allows the reviewed Kokoro bundle. Legacy features remain in the older workspace, outside both verified workflows. A file match cannot verify a speaker’s consent.</p>
+<p><b>Never clone human voices from the internet.</b> Only live recordings of a physically present, consenting person are allowed in the separate cloning tool. No replays, calls or virtual inputs. Do not record anyone where personal data is prohibited.</p>
+<div id="ledger"></div>
+<details><summary>Attribution and licence texts</summary><pre id="notice"></pre></details>
+<button id="registerDownload">Save register</button>
+</section>
+</main></body></html>

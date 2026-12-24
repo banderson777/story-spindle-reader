@@ -1,4 +1,4 @@
-# Story Spindle Voice Designer 2.8
+# Story Spindle Voice Designer 3.3
 
 > [!WARNING]
 > **STRICT RULE — Never clone a human voice from the internet. Only live, locally recorded human voices may be cloned.**
@@ -9,13 +9,53 @@
 >
 > A voice can identify a person. If no personal data may be processed, do not record or clone anyone. Use Independent for English speech or the isolated performance lab for synthetic syllables. This rule overrides all earlier examples and screenshots.
 
+## Natural Resonance & Harmonic Refinement · 3.3
+
+[Open Voice Designer 3.3](../extension/voice33.html) · [Five-way listening trial](../extension/voice33.html#lab) · [Listening guide, evaluation and source register](resonance-3.3.md)
+
+Start with **Rowan → Neural Master → Studio Resonance**. Compare it with Studio Clean, Neural Studio, Smooth Resonance and Natural Resonance. The designer adds 16 harmonic controls for a total of 116, measured vowel pitch and per-voice calibration. The compact neural models were trained locally on original synthetic exercises. Human recordings, licensed benchmarks and manuscripts are excluded.
+
+Reload Reader **5.3.0**, refresh Docs tabs and restart the local Studio server after saving your work. **Use in Google Docs** stores the current numerical design in this Chrome profile. For a direct high-rate file choose **Save 48 kHz WAV** after reviewing a Studio Resonance take.
+
+## Independent Neural Voice Synthesis · 3.2
+
+[Open Voice Designer 3.2](../extension/voice32.html) · [Blind listening trial](../extension/voice32.html#lab) · [Model, privacy and listening guide](independent-3.2.md)
+
+Start with **Rowan → Neural Master → Neural Studio**. The new 48 kHz voice source, learned phrasing and 16 advanced controls are experimental. Compare Original, Studio Clean, Neural Natural and Neural Studio before choosing a default. Studio Clean remains available. Use **Save 48 kHz WAV** on a reviewed Neural Studio take for direct high-rate output.
+
+Reload Reader **5.3.0**, refresh open Docs tabs and restart the local Studio server after saving any work. Use **Use in Google Docs** to save an independent design to your Chrome profile. Training uses only original procedural exercises. The separate licensed voices are excluded.
+
+## Voice Purity & Acoustic Restoration · 3.1
+
+[Open Voice Designer 3.1](../extension/voice31.html) · [Compare treatments](../extension/voice31.html#lab) · [Listening guide, measurements and source safeguards](purity-3.1.md)
+
+Try **Rowan** in **Neural Master**. New designs start on **Clean**. **Studio Clean** adds selective consonant regeneration and spike repair. **Original** keeps the 3.0 signal and is selected for older imported designs. Click a cue under **Artifact check** to hear the sound in context. Choose **Compare all three acoustic treatments** in the laboratory to hear a shuffled, level-matched set.
+
+Use **Save design** for Studio or **Use in Google Docs** for Reader. After updating, reload the extension and refresh your Docs tabs. Save your Studio work before restarting its local server. Independent training uses only fixed synthetic exercises. No user recordings, manuscripts, benchmark voices or downloaded weights enter the new model.
+
+## Independent Neural Waveform Synthesis · 3.0
+
+[Open Waveform 3.0](../extension/voice30.html) · [Naturalness Laboratory 3.0](../extension/voice30.html#lab) · [Waveform guide and source safeguards](../docs/waveform-3.0.md)
+
+Choose **Neural** or **Neural Master** to try the new waveform engine with all twelve presets and 84 controls. **Natural** retains 2.9 synthesis. **Classic** uses the original 24 controls. Under **Naturalness Laboratory 3.0**, try a two-way blind comparison with 2.9 or a three-way comparison including Master. The independent engine learns sample corrections only from its own numerical speech exercises.
+
+**Use in Google Docs** saves the mode and settings in your current Chrome profile. For Studio, restart the local server after saving your work. Select **Independent Waveform 3.0** or bring a saved 3.0 design into **Cast & MP3 export**. Keep personal exports outside synced folders.
+
+## Independent Natural Voice · 2.9
+
+[Open Voice Designer 2.9](../extension/voice29.html) · [Naturalness Laboratory 2.0](../extension/voice29.html#lab) · [Setup, tuning and safeguards](../docs/natural-2.9.md)
+
+Try **Rowan** for warm narration or **Elowen** for a gentle story. Select **Use original example**, review the source, then **Generate speech** and **Play**. The independent engine offers 12 presets, 68 voice controls and two local controllers trained on original numerical exercises. Save a design to use in Chrome or local Studio. The earlier independent engines remain available.
+
+To compare releases, choose **My design vs. Neural 2.8** in the laboratory. Listen to both takes and rate them before revealing the versions. No recording or benchmark enters independent training.
+
 ## Independent Neural Speech Laboratory · 2.8
 
 [Open Neural 2.8](../extension/neural.html) · [Hear the MP3 comparison](neural-2.8-demo.mp3) · [Read the export and training guide](neural-2.8.md)
 
 **Save a reading** — After reloading the Chrome extension and refreshing Docs, highlight text or position the cursor, press **Alt+R** and choose **Export audio · MP3 or WAV**. Choose **Change folder** under **Save to**. The local Windows folder picker remembers your choice for Reader and independent Studio exports. **Use default folder** restores the configured default. Confirm the source and select **Export audio**. Choose a non-synced local folder for private work.
 
-**Strict** now includes Neural 2.8 with 52 controls. Its local controller learns from synthetic numerical speech plans made by Story Spindle. Natural 2.7 and Classic 2.6 remain available for synthesis without a neural network. Standard uses the existing licensed Kokoro exception. Never use a benchmark or human recording to train the independent engine.
+**Strict** also includes Neural 2.8 with 52 controls. Its local controller learns from synthetic numerical speech plans made by Story Spindle. Natural 2.7 and Classic 2.6 remain available for synthesis without a neural network. Standard uses the existing licensed Kokoro exception. Never use a benchmark or human recording to train the independent engine.
 
 ## Natural Speech & Expression · 2.7
 

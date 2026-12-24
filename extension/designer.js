@@ -988,7 +988,7 @@ $("loadProfile").onclick=()=>job(async()=>{
 });
 $("exportProfile").onclick=()=>{
   const current=voice($("starting").value);
-  const record={format:"Story Spindle Voice Designer",version:"2.8",name:current.name,analysis,settings:profile()};
+  const record={format:"Story Spindle Voice Designer",version:"3.3",name:current.name,analysis,settings:profile()};
   const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:"application/json"}));
   const a=element("a");a.href=url;a.download=(current.name.replace(/[^a-zA-Z0-9 _-]/g,"_")||"voice")+"-profile.json";
   a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);

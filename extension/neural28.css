@@ -1,4 +1,21 @@
 [hidden]{display:none!important}
+:is([data-engine=voice29],[data-engine=waveform]) #course{padding:13px 22px}
+:is([data-engine=voice29],[data-engine=waveform]) #course details{margin:0;border:none}
+:is([data-engine=voice29],[data-engine=waveform]) #course summary{margin:0;color:#175746}
+:is([data-engine=voice29],[data-engine=waveform]) #identity29{color:#176553;font:italic 17px/1.4 Georgia}
+:is([data-engine=voice29],[data-engine=waveform]) #controls label{margin:15px 0 10px}
+:is([data-engine=voice29],[data-engine=waveform]) #metrics{grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr))}
+:is([data-engine=voice29],[data-engine=waveform]) #listen em{overflow-wrap:anywhere}
+:is([data-engine=voice29],[data-engine=waveform]) #listen button{min-width:0}
+:is([data-engine=voice29],[data-engine=waveform]) #lab h2{font-size:clamp(25px,4vw,34px)}
+:is([data-engine=voice29],[data-engine=waveform]) #choices29{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+:is([data-engine=voice29],[data-engine=waveform]) #choices29 label{margin:0}
+:is([data-engine=voice29],[data-engine=waveform]) #choices29 select{margin:5px 0 0}
+.inactive30{opacity:.55}
+#inspector30 canvas{margin-top:12px}
+#inspector30 output{font-variant-numeric:tabular-nums}
+#chapter30 textarea{font-size:16px}
+#blindTotals30{font-weight:600}
 #course{background:#e5efe4;border-color:#c8dbca}
 #course .bar{margin-top:0}
 #course strong,#trainNote{font-size:14px;color:#145749}

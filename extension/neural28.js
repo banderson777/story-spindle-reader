@@ -71,7 +71,7 @@
     "The light faded slowly.","I held my breath.","Will you stay for tea?","The sky is clear tonight."
   ];
   const recipe="Original English plans 28.1";
-  let corpus,cache,current=4;
+  let corpus,current=4;
   function data(){
     if(corpus)return corpus;
     const random=rng(seed),train=[],test=[],moods=Object.keys(natural.moods);
@@ -91,56 +91,71 @@
     return corpus={train,test};
   }
   const I=16,H=18,O=6;
-  function initialise(){
-    const random=rng(seed+1),matrix=n=>Float64Array.from({length:n},()=>.48*(random()-.5));
-    return {a:matrix(I*H),b:matrix(H*O),epochs:0,h:new Float64Array(H),y:new Float64Array(O)};
-  }
-  function predict(net,x){
-    const {a,b,h,y}=net;
-    for(let j=0;j<H;j++){
-      let sum=0;for(let k=0;k<I;k++)sum+=x[k]*a[j*I+k];
-      h[j]=Math.tanh(sum);
+  // Same deterministic optimizer for separate, versioned training recipes.
+  function makeTrainer(data,I,H,O,seed){
+    let cache;
+    function initialise(){
+      const random=rng(seed+1),matrix=n=>Float64Array.from({length:n},()=>.48*(random()-.5));
+      return {a:matrix(I*H),b:matrix(H*O),epochs:0,h:new Float64Array(H),y:new Float64Array(O)};
     }
-    for(let j=0;j<O;j++){
-      let sum=0;for(let k=0;k<H;k++)sum+=h[k]*b[j*H+k];
-      y[j]=sum;
-    }
-    return y;
-  }
-  function epoch(net){
-    const {train}=data(),{a,b,h}=net,lr=.011/(1+net.epochs*.13);
-    const delta=new Float64Array(H);
-    for(let row=0;row<train.length;row++){
-      const {x,y}=train[(row*127+net.epochs*31)%train.length],output=predict(net,x);
-      delta.fill(0);
+    function predict(net,x){
+      const {a,b,h,y}=net;
+      for(let j=0;j<H;j++){
+        let sum=0;for(let k=0;k<I;k++)sum+=x[k]*a[j*I+k];
+        h[j]=Math.tanh(sum);
+      }
       for(let j=0;j<O;j++){
-        const err=lr*(y[j]-output[j]);
-        for(let k=0;k<H;k++){
-          delta[k]+=err*b[j*H+k];
-          b[j*H+k]+=err*h[k];
+        let sum=0;for(let k=0;k<H;k++)sum+=h[k]*b[j*H+k];
+        y[j]=sum;
+      }
+      return y;
+    }
+    function epoch(net){
+      const {train}=data(),{a,b,h}=net,lr=.011/(1+net.epochs*.13);
+      const delta=new Float64Array(H);
+      for(let row=0;row<train.length;row++){
+        const {x,y}=train[(row*127+net.epochs*31)%train.length],output=predict(net,x);
+        delta.fill(0);
+        for(let j=0;j<O;j++){
+          const err=lr*(y[j]-output[j]);
+          for(let k=0;k<H;k++){
+            delta[k]+=err*b[j*H+k];
+            b[j*H+k]+=err*h[k];
+          }
+        }
+        for(let j=0;j<H;j++){
+          const grad=delta[j]*(1-h[j]*h[j]);
+          for(let k=0;k<I;k++)a[j*I+k]+=grad*x[k];
         }
       }
-      for(let j=0;j<H;j++){
-        const grad=delta[j]*(1-h[j]*h[j]);
-        for(let k=0;k<I;k++)a[j*I+k]+=grad*x[k];
+      net.epochs++;
+    }
+    function loss(net){
+      const {test}=data();let sum=0;
+      for(const {x,y} of test){
+        const predicted=predict(net,x);
+        for(let i=0;i<O;i++)sum+=(predicted[i]-y[i])**2;
       }
+      return sum/(test.length*O);
     }
-    net.epochs++;
-  }
-  function loss(net){
-    const {test}=data();let sum=0;
-    for(const {x,y} of test){
-      const predicted=predict(net,x);
-      for(let i=0;i<O;i++)sum+=(predicted[i]-y[i])**2;
+    function train(epochs){
+      checked(epochs);
+      if(!cache||cache.epochs>epochs)cache=initialise();
+      while(cache.epochs<epochs)epoch(cache);
+      return cache;
     }
-    return sum/(test.length*O);
+    async function provenance(n){
+      const net=train(n),digest=globalThis.SpindleWave.digest;
+      const weights=new Float64Array([...net.a,...net.b]);
+      const {train:examples,test}=data();
+      const bytes=rows=>new Float64Array(rows.flatMap(r=>[...r.x,...r.y]));
+      const [training,validation,parameters]=await Promise.all([bytes(examples),bytes(test),weights].map(digest));
+      return {seed,layers:[I,H,O],epochs:n,sha256:{training,validation,parameters},encoding:"Float64 little-endian, row order, inputs then targets"};
+    }
+    return {train,loss,initialise,predict,provenance,clear:()=>{cache=null;}};
   }
-  function train(epochs){
-    checked(epochs);
-    if(!cache||cache.epochs>epochs)cache=initialise();
-    while(cache.epochs<epochs)epoch(cache);
-    return cache;
-  }
+  const trainer=makeTrainer(data,I,H,O,seed);
+  const {train,loss,initialise,predict}=trainer;
   function report(n=current){
     const net=train(n);
     return {recipe,seed,plans:2560,trainingFrames:data().train.length,validationFrames:data().test.length,
@@ -240,5 +255,7 @@
     return {items,values,plan,phrases,pcm,metrics,direction:d};
   }
   globalThis.SpindleNeural=Object.freeze({...natural,controls,extra:{...natural.extra,...extra},labels,
-    voice,design,render,report,set,epochs:()=>current,release:()=>{cache=corpus=null;current=4;}});
+    makeTrainer,provenance:trainer.provenance,shape,critic,
+    refinePlan:(score,v,strength,n)=>steer(score,v,strength,train(n)),
+    voice,design,render,report,set,epochs:()=>current,release:()=>{trainer.clear();corpus=null;current=4;}});
 })();

@@ -7,7 +7,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     return;
   }
   if(sender.tab&&["independent26","licensed26"].includes(message.type)){
-    chrome.tabs.create({url:chrome.runtime.getURL(message.type==="independent26"?"neural.html":"licensed.html")});
+    chrome.tabs.create({url:chrome.runtime.getURL(message.type==="independent26"?"voice33.html":"licensed.html")});
     return;
   }
   if (message.type === "standardVoices" && sender.tab) {

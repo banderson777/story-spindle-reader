@@ -123,15 +123,35 @@ class Writer:
     def append(self,req,standard):
         if not self.audio:raise ValueError("No active export.")
         if self.source=="independent":
-            if set(req)!={"op","pcm","engine","voice","epochs","index"} or req["index"]!=self.count:
+            fields={"op","pcm","engine","voice","epochs","index"}
+            if req.get("engine") in ("3.1","3.2","3.3"):
+                fields.add("treatment")
+                allowed=("Original","Clean","Studio Clean")
+                if req["engine"] in ("3.2","3.3") and req.get("mode") in ("Neural","Neural Master"):
+                    allowed+=("Neural Natural","Neural Studio")
+                    if req["engine"]=="3.3":
+                        allowed+=("Smooth Resonance","Natural Resonance","Studio Resonance")
+                if req.get("treatment") not in allowed:
+                    raise ValueError("Unknown acoustic treatment.")
+            if req.get("engine") in ("3.0","3.1","3.2","3.3"):
+                fields.add("mode")
+                if req.get("mode") not in ("Classic","Natural","Neural","Neural Master"):
+                    raise ValueError("Unknown waveform mode.")
+            if set(req)!=fields or req["index"]!=self.count:
                 raise ValueError("Invalid audio block or sequence.")
             engine=req["engine"]
-            if engine not in ("2.6","2.7","2.8") or req["voice"] not in ("Reed","Fern","Flint","Wren"):
+            voices=("Reed","Fern","Flint","Wren")
+            if engine in ("2.9","3.0","3.1","3.2","3.3"):
+                voices+=("Rowan","Elowen","Sterling","Marlowe","Finn","Mae","Hudson","Adelaide")
+            if engine not in ("2.6","2.7","2.8","2.9","3.0","3.1","3.2","3.3") or req["voice"] not in voices:
                 raise ValueError("Unknown independent voice.")
             n=req["epochs"]
-            if type(n)!=int or not (1<=n<=32 if engine=="2.8" else n==0):
+            if type(n)!=int or not (4<=n<=32 if engine in ("3.0","3.1","3.2","3.3") else 1<=n<=32 if engine in ("2.8","2.9") else n==0):
                 raise ValueError("Invalid training checkpoint.")
-            self.controls.add(engine+" "+req["voice"]+(" / epochs "+str(n) if n else ""))
+            mode=" "+req["mode"] if engine in ("3.0","3.1","3.2","3.3") else ""
+            if engine in ("3.1","3.2","3.3"):
+                mode+=" / "+req["treatment"]
+            self.controls.add(engine+mode+" "+req["voice"]+(" / epochs "+str(n) if n else ""))
             data=base64.b64decode(req["pcm"],validate=True)
             if not data or len(data)%2 or len(data)>90000:raise ValueError("Invalid audio block.")
         else:
@@ -163,6 +183,18 @@ class Writer:
             credit=verified26.notice(self.stock)
         else:
             credit="Independent numerical speech. No voice recordings or third-party speech weights.\n"+"\n".join(sorted(self.controls))
+            if any(line.startswith("3.3 Neural") and " Resonance " in line for line in self.controls):
+                credit+="\nIndependent natural resonance 3.3. Procedural acoustic and excitation models independent-33.1."
+            if any(line.startswith(("3.2 Neural","3.3 Neural")) and " / Neural " in line for line in self.controls):
+                credit+="\nIndependent neural voices 3.2. Procedural acoustic and excitation models independent-32.1."
+            if any(line.startswith(("3.1 Neural","3.2 Neural","3.3 Neural")) and " / Original " not in line for line in self.controls):
+                credit+="\nAcoustic restoration 3.1. Procedural sources 28.1, 29.1 and waveform-31.1."
+            if any(line.startswith(("3.1 Natural","3.2 Natural","3.3 Natural")) for line in self.controls):
+                credit+="\nIndependent natural voice. Procedural sources 28.1 and 29.1."
+            if any(line.startswith("3.0 Neural") or (line.startswith(("3.1 Neural","3.2 Neural","3.3 Neural")) and " / Original " in line) for line in self.controls):
+                credit+="\nIndependent waveform synthesis 3.0. Procedural sources 28.1, 29.1 and waveform-30.1."
+            if any(line.startswith("2.9") for line in self.controls):
+                credit+="\nIndependent Natural Voice 2.9. Original synthetic plans 28.1 and 29.1."
             if any(line.startswith("2.8") for line in self.controls):
                 credit+="\nLocal neural controller trained on original synthetic plans 28.1."
         credit+="\nRegister "+registered["version"]+"\nInput PCM SHA-256 "+self.digest.hexdigest()

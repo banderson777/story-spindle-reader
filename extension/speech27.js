@@ -159,6 +159,7 @@
       const fear=mixMood("Fear"),sad=mixMood("Sadness"),joy=mixMood("Joy");
       const weak=w=>!w.accent&&/^(a|the|an|at|on|in|of|for|is|are|was|were|to|as|and|or|by|from|can|would|did|it|her|his|you|she|he|they|we|i)$/.test(w.word);
       let focus=group.findLastIndex(w=>w.accent);
+      if(focus<0)focus=group.findLastIndex(w=>w.focus29);
       if(focus<0)focus=group.findLastIndex(w=>!weak(w));
       if(focus<0)focus=group.length-1;
       const begin=frames;
@@ -183,7 +184,7 @@
         const wait=hit("wait",i)*v.hesitate*.01;
         if(j&&((j===focus&&wait>.14)||wait>.4&&rand<-.25))effect("wait",wait,70+wait*370);
         let syllable=0,lastVowel=w.phones.findLastIndex(vowel);
-        const stress=/^(about|along|across|again|hello|away|before|today|because|above|tomorrow|aloud|afraid|tonight|outside|enough)$/.test(w.word)?1:w.word==="independent"?2:0;
+        const stress=w.stress29??(/^(about|along|across|again|hello|away|before|today|because|above|tomorrow|aloud|afraid|tonight|outside|enough)$/.test(w.word)?1:w.word==="independent"?2:0);
         const voiceBreak=(fear+sad)*hit("break",i);
         for(const [k,p] of w.phones.entries()){
           const isV=vowel(p),strong=isV&&syllable===stress&&!light,final=k===w.phones.length-1;
@@ -194,7 +195,7 @@
           const emphasis=w.accent?1.25:j===focus?1.09:1;
           const ms=units/pace*(light?.8:1)*(isV?emphasis:1)*(lastV&&last?1.08+.003*v.drama:1)*
             (isV&&silent(next)?.84:1)*(1+rhythm*(rand*.29+(strong?.075:-.06)))*(final&&p===next?.52:1);
-          add({p,word:i,ms,hz:hz(0),peak:hz(strong?accent:light?-.8:.34*accent),
+          add({p,word:i,...(v.closure!==undefined?{strong,light}:{}),ms,hz:hz(0),peak:hz(strong?accent:light?-.8:.34*accent),
             end:hz(last&&(lastV||final)?finish+tail:strong?accent*.32:0),
             amp:(light?.76:1)*(strong?1+.002*v.emphasis:1)*(w.accent?1.22:1)*(.86+.14*lung),
             push,air,whisper,tired,shake:tremble*(fear+.6*sad),crack:strong&&j===focus?voiceBreak:0});
@@ -216,9 +217,18 @@
 
   // Continuous resonances driven by jaw opening, tongue position, lip rounding
   // and velum. The coordinates are dimensionless, not anatomical measurements.
-  function synth({frames,plan,f0},v){
+  function synth({frames,plan,f0},v,restoration=0,oversample=1){
+    const rate=base.rate*oversample;
+    // Level 0 is the untouched legacy synthesizer. Level 2 creates a
+    // phase-aligned alternative for problem consonants in Studio Clean.
+    const clean=restoration>0,alternate=restoration===2;
+    const smooth=t=>{const u=clamp(t);return u*u*(3-2*u);};
+    let glottal=0,flowNoise=0,wind=0,lastNoise=0;
     const raw=new Float32Array(frames),pcm=new Float32Array(frames);
-    const tract=clamp(1.01+(50-v.weight)*.00225+Math.max(0,22-v.age)*.011-(v.throat-50)*.001,.81,1.39);
+    const physical=v.closure!==undefined;
+    const length=physical?2**((50-v.tractLength)*.0033):1;
+    let chest=0,throat=0,pressure=1,wall=0,fold=0,velocity=0;
+    const tract=length*clamp(1.01+(50-v.weight)*.00225+Math.max(0,22-v.age)*.011-(v.throat-50)*.001,.81,1.39);
     const rich=v.richness*.01,flow=v.flow*.01,stability=v.stability*.01,variation=v.variation*.01;
     const brightness=.66+.006*v.brightness+(50-v.warmth)*.005;
     const rough=v.gruff*.001+v.gravel*.00145;
@@ -245,7 +255,7 @@
       const {p,n,start}=event;
       const before=plan[i-1]?.p||"_",after=plan[i+1]?.p||"_";
       if(p==="_"){
-        x.fill(0);y.fill(0);last=low=nasalLow=lung=0;
+        x.fill(0);y.fill(0);last=low=nasalLow=lung=chest=throat=wall=fold=velocity=glottal=flowNoise=wind=lastNoise=0;
         if(!event.kind||event.kind==="wait")continue;
         const gasp=event.kind==="catch",laugh=event.kind==="laugh",sigh=event.kind==="sigh";
         tune(0,gasp?1030:640,350);tune(1,gasp?2820:1510,460);tune(2,4100,980);
@@ -256,44 +266,69 @@
           phase=(phase+f0/rate*(laugh?1.32+.13*Math.sin(t*4*pi):1.07-.4*t))%1;
           const hum=Math.sin(phase*pi*2)+.36*Math.sin(phase*pi*4);
           const pulse=laugh?Math.sin(2*pi*t)**4:contour;
-          raw[start+j]=event.level*pulse*(breath*(laugh?.075:.11)+(laugh?.079:sigh?.034:0)*hum);
+          if(clean)wind+=.38*(breath-wind);
+          raw[start+j]=event.level*pulse*((clean?wind*.68:breath)*(laugh?.075:.11)+(laugh?.079:sigh?.034:0)*hum);
         }
         target[i]=-1;continue;
       }
       const isV=vowel(p),closed=stop(p),unvoiced=silent(p),fric=hiss[p],buzz=nasal(p);
       const shape=shapes[i],f=shape.f,left=before==="_"?shape:shapes[i-1],right=after==="_"?shape:shapes[i+1];
+      const attackFrames=Math.min(n*.28,oversample*(closed?(alternate?80:48):(alternate?240:162)));
+      const releaseFrames=Math.min(n*.22,oversample*(alternate?210:145));
       const width=(p==="JH"||p==="CH")?.29:unvoiced?.55:.64;
       const boundary=(other)=>other==="_"?0:(.64+.36*flow);
-      const startMix=boundary(before),endMix=boundary(after);
+      const joint=physical?(.45+v.blending*.007+event.joint):1;
+      const startMix=boundary(before)*joint,endMix=boundary(after)*joint;
       const first=before==="_",final=after==="_";
       if(first){hz=event.hz;jaw=(f[0]-230)/560;tongue=(f[1]-750)/1580;lip=shape.round;velum=shape.nose;}
       let sum=0;
+      const actor=event.actor32;
       const tensity=clamp(v.tension*.005+v.edge*.004+event.push*.42+.14-.002*v.gentleness);
-      const open=clamp(.54+rich*.065-tensity*.17+.09*event.tired+.04*v.intimate*.01,.33,.74);
-      const closing=.18-.086*tensity+.03*event.tired;
+      const effort=physical?(v.effort-40)*.007+event.drive:0;
+      const closure=physical?(v.closure-50)*.003+effort*.12:0;
+      const open=clamp(.54-closure+rich*.065-tensity*.17+.09*event.tired+.04*v.intimate*.01,.33,.74);
+      const closing=physical?clamp(.18-.075*tensity-.35*closure+.00058*(v.elasticity-50),.073,.25):
+        .18-.086*tensity+.03*event.tired;
       const air=clamp(v.breath*.0018+.008+event.air*.14+v.intimate*.00042+event.tired*.08,.002,.35);
       const shake=.00024*v.tremor+.00029*Math.max(0,v.age-60)+event.shake*.043+.018*event.tired;
-      const noise=fric?.[2]||0;
-      const onset=rate*(.002+v.gentleness*.00012);
+      const noise=(fric?.[2]||0)*(actor?.noise??1);
+      const onset=rate*(.002+v.gentleness*.00012)*(physical?(.28+3.8*(1-v.onset/100)**2):1);
+      const elasticity=physical?v.elasticity*.01:0;
+      const drive=physical?clamp(.52+.009*v.pressure+.3*effort+.3*event.push,.28,1.9):1;
+      const easing=physical?1-event.damping:1;
       const precision=(v.precision+v.diction)*.005;
       const focus=v.micro*.01;
       for(let j=0;j<n;j++){
         const t=j/n,pos=start+j;
-        if(j%32===0){
+        if(j%(32*oversample)===0){
           const carry=startMix*clamp(1-j/Math.min(.47*n,rate*(.017+flow*.036)));
           const advance=endMix*clamp(1-(n-j)/Math.min(.49*n,rate*(.018+flow*.042)));
           const blend=(m,l,r)=>m+(carry*(l-m)+advance*(r-m))*(isV?.43:.33);
           const coord=q=>blend(mix(f[q],f[q+4]??f[q],clamp((t-.14)*1.65)),left.f[q+4]??left.f[q],right.f[q]);
-          const response=.19+.14*precision;
-          jaw+=((coord(0)-230)/560-jaw)*response;
-          tongue+=((coord(1)-750)/1580-tongue)*response;
-          lip+=(blend(shape.round,left.round,right.round)-lip)*.19;
+          const response=(.19+.14*precision)*(actor?.motion??1);
+          jaw+=((coord(0)-230)/560-jaw)*response*(physical?.35+.012*v.jaw:1);
+          tongue+=((coord(1)-750)/1580-tongue)*response*(physical?.28+.012*v.tongue:1);
+          const rounding=physical?clamp(blend(shape.round,left.round,right.round)+.005*(v.rounding-50)):blend(shape.round,left.round,right.round);
+          lip+=(rounding-lip)*.19;
           velum+=(blend(shape.nose,left.nose,right.nose)-velum)*.23;
-          const tube=tract*(1.016-.043*lip);
+          let tube=tract*(1.016-.043*lip)*(physical?1-.055*lip-.018*jaw+.028:1);
+          if(event.wave30){
+            // Coupled tract wall compliance and lip motion at the filter update rate.
+            wall+=.16*(.014*(jaw-.45)-.01*(lip-.4)+.009*(pressure-1)-wall);
+            tube*=1+wall*event.wave30.mobility;
+          }
+          if(actor){
+            // Couple the lip opening to the jaw and vary the oral cavity and
+            // nasal side branch continuously across a coarticulated transition.
+            lip+=.045*actor.flex*(clamp(rounding+.09*(.5-jaw))-lip);
+            tube*=actor.length*(1-.016*actor.flex*(tongue-.5));
+            velum=clamp(velum+actor.nasal*(1-shape.seal));
+          }
           const aperture=(.5+.5*jaw)*(1-.68*shape.seal);
-          tune(0,tube*(230+560*jaw),68+35*aperture+velum*19);
+          const opening=physical?(v.openness-50)*.01:0;
+          tune(0,tube*(230+560*jaw+60*opening),68+35*aperture+velum*19-20*opening);
           tune(1,tube*(750+1580*tongue),93+25*aperture);
-          tune(2,tube*coord(2),142+24*lip);
+          tune(2,tube*coord(2)*(1-.065*opening),142+24*lip);
           tune(3,tube*(3440+160*aperture),225);
           tune(4,tube*(4520-210*lip),330);
           tune(5,267*tract,95);tune(6,tract*(650+220*jaw),170);
@@ -301,41 +336,88 @@
         }
         const sec=pos/rate;
         const modulation=Math.sin(2*pi*5.13*sec)+.32*Math.sin(2*pi*6.87*sec);
-        const micro=focus*(silent(before)?.032:stop(before)?-.022:0)*Math.exp(-j/690);
+        const micro=focus*(silent(before)?.032:stop(before)?-.022:0)*Math.exp(-j/(690*oversample));
         const desired=t<.44?mix(event.hz,event.peak,t/.44):mix(event.peak,event.end,(t-.44)/.56);
-        hz+=(desired-hz)*(.0018+.0015*(1-flow));
+        hz+=(desired-hz)*(.0018+.0015*(1-flow))/oversample;
         const flutter=1+micro+shake*modulation+variation*(.008*Math.sin(17*sec)+.004*Math.sin(47*sec));
         phase+=hz/rate*flutter*(1+jitter);
         if(phase>=1){
           phase--;cycle++;
           jitter=rnd()*(.002+.032*(1-stability)+rough*.1+.01*event.tired);
           shimmer=1+rnd()*(.012+.12*(1-stability)+.045*variation);
+          if(clean){jitter*=.72;shimmer=1+.74*(shimmer-1);}
         }
         // Glottal flow derivative with gradual opening and pressure-dependent closure.
-        const pulse=phase<open?Math.sin(pi*phase/open):phase<open+closing?
+        let pulse=phase<open?Math.sin(pi*phase/open):phase<open+closing?
           -open/closing*Math.sin(pi*(phase-open)/closing):0;
+        if(physical){
+          // Differentiate two smooth flow lobes with equal areas. Softer
+          // closure tapers high harmonics without adding sampled breath.
+          const rise=phase<open,u=rise?phase/open:(phase-open)/closing;
+          const lobe=u<1?Math.sin(pi*u):0;
+          const soft=(rise?1:-open/closing)*lobe*lobe*4/pi;
+          pulse=mix(pulse,soft,clamp(.48+.46*elasticity-.42*closure));
+          pressure+=(drive-pressure)*(.0006+.0016*elasticity);
+          pulse=Math.tanh(pulse*(.58+.41*pressure))*(.76+.36*pressure);
+        }
+        if(actor){
+          const closePhase=phase>=open;
+          const u=closePhase?(phase-open)/closing:phase/open;
+          const index=clamp(u)*128,k=Math.min(127,Math.floor(index)),table=actor.pulse[+closePhase];
+          const learned=mix(table[k],table[k+1],index-k)*(closePhase?-open/closing:1)*actor.pressure;
+          pulse=mix(pulse,learned,actor.amount);
+        }
+        if(event.wave30){
+          // Damped secondary fold follows airflow, carrying state between phones.
+          const w=event.wave30;
+          velocity+=w.spring*(pulse-fold)-.49*velocity;
+          fold+=velocity;
+          pulse=mix(pulse,fold,w.coupling)*w.force;
+        }
+        if(clean){
+          // Dampen the closure impulse progressively at higher fundamental
+          // frequencies. Keep low harmonics and the selected pitch intact.
+          glottal+=(.58-.16*clamp((hz-90)/230))*(pulse-glottal);
+          pulse=mix(pulse,glottal,.72);
+        }
         const fracture=event.crack*clamp(1-Math.abs(t-.67)*7);
         const random=rnd(),diff=random-last;last=random;
         const voice=pulse*shimmer*(1+rough*(cycle%2?1:-1)+random*v.crackle*.003)*(1-clamp(fracture*1.4));
         const held=closed&&t<width;
-        const vel=held?unvoiced?0:.18:1;
-        const asp=p==="HH"?.85:closed&&unvoiced&&!held?.43:air;
-        const excitation=vel*((unvoiced?0:voice)*(1-event.whisper)+random*(asp+.98*event.whisper)*(1+.24*Math.sin(2*pi*phase)));
+        const releaseNoise=clean&&closed?smooth((j-width*n)/attackFrames):held?0:1;
+        const vel=unvoiced?releaseNoise:.18+.82*releaseNoise;
+        const asp=p==="HH"?.85:closed&&unvoiced&&!held?.43:physical?air*(1-.8*closure)/pressure:air;
+        if(clean)flowNoise+=.42*(random-flowNoise);
+        const airSource=clean?(unvoiced?mix(random,flowNoise,.45):flowNoise*.69):random;
+        const excitation=vel*((unvoiced?0:voice)*(1-event.whisper)+airSource*(asp+.98*event.whisper)*(1+.24*Math.sin(2*pi*phase)));
         lung+=.32*(excitation-lung);
         const signal=mix(excitation,lung,.46*rich);
         const body=pole(0,signal)*(.86+.31*rich)+brightness*(.76*pole(1,signal)+.42*pole(2,signal)+.14*pole(3,signal)+.062*pole(4,signal));
         const nose=pole(5,signal)-.32*pole(6,signal);
         nasalLow+=.1*(nose-nasalLow);
-        const turbulence=pole(7,.55*random+.45*diff);
-        const env=closed?held?0:Math.exp(-(t-width)*(p==="CH"||p==="JH"?1.55:8)):1;
-        const z=body*(1-.68*velum)+velum*(nose*.82+nasalLow*.18)+noise*env*turbulence*(.72+.55*precision);
+        let turbulence=pole(7,.55*random+.45*diff);
+        if(clean){
+          // Taper turbulence separately from voicing. No hard noise gate.
+          const envelope=(closed?releaseNoise:smooth(j/attackFrames))*smooth((n-1-j)/releaseFrames);
+          lastNoise+=(alternate?.43:.64)*(turbulence-lastNoise);
+          turbulence=mix(turbulence,lastNoise,alternate?.78:.46)*envelope;
+        }
+        const env=closed?held?0:Math.exp(-(t-width)*(p==="CH"||p==="JH"?1.55:clean?5:8)):1;
+        let z=body*(1-.68*velum)+velum*(nose*.82+nasalLow*.18)+noise*env*turbulence*(.72+.55*precision);
+        if(physical){
+          chest+=.064*(body-chest);
+          throat+=.34*(z-throat);
+          z+=chest*.0045*v.chest*(1-velum)+(throat-z)*(1-easing);
+        }
         low+=.58*(z-low);
-        const attack=first?clamp(j/onset):1,release=final?clamp((n-1-j)/180):1;
-        const value=(.71*z+.29*low)*attack*release;
+        const attack=first?clamp(j/onset):1,release=final?clamp((n-1-j)/(180*oversample)):1;
+        const envelope=physical?attack*attack*(3-2*attack)*release*release*(3-2*release):attack*release;
+        const value=(.71*z+.29*low)*envelope;
         sum+=value*value;raw[pos]=value;
       }
       const volume=isV?.125:buzz?.073:p==="TH"?.025:fric?unvoiced?.033:.059:p==="HH"?.036:.092;
-      target[i]=Math.min(6,volume*event.amp*(1+event.push*.38-.15*event.tired-.38*event.whisper)/Math.max(.001,Math.sqrt(sum/n)));
+      const balance=clean&&fric?(unvoiced?(alternate?.74:.85):.93):1;
+      target[i]=Math.min(6,balance*volume*event.amp*(1+event.push*.38-.15*event.tired-.38*event.whisper)/Math.max(.001,Math.sqrt(sum/n)));
     }
     // Smooth gain across voiced joins, preserving plosive releases and silence.
     let amp=0;
@@ -343,8 +425,16 @@
       const {p,n,start}=event;
       if(target[i]<=0||!i||target[i-1]<=0)amp=Math.abs(target[i]);
       const response=stop(p)||silent(p)?.021:.006;
+      // Move to the lower of the two levels at a boundary. Attenuation
+      // begins in the preceding phone, so hiss never inherits vowel gain.
+      const previous=target[i-1],next=target[i+1],gain=Math.abs(target[i]);
+      const fade=Math.min(Math.floor(n/3),144*oversample);
       for(let j=0;j<n;j++){
-        amp+=(Math.abs(target[i])-amp)*response;
+        if(clean&&target[i]>0){
+          amp=gain;
+          if(j<fade&&previous>0&&previous<gain)amp=mix(previous,gain,smooth(j/fade));
+          if(n-1-j<fade&&next>0&&next<gain)amp=mix(next,gain,smooth((n-1-j)/fade));
+        }else amp+=(gain-amp)*response;
         const level=raw[start+j]*amp*(.46+v.projection*.0108)*(1.08-v.intimate*.0016);
         pcm[start+j]=.93*Math.tanh(level*1.19);
       }

@@ -139,7 +139,21 @@
   let isolated=false,design=null,loaded26=false;
   const synth=globalThis.SpindleSpeech;
   const natural=globalThis.SpindleNatural,neural=globalThis.SpindleNeural;
+  const voice29=globalThis.SpindleVoice29;
   if(neural)for(const name of neural.names)$("preset26").add(new Option(name+" · Neural 2.8","net-"+name));
+  if(globalThis.SpindleResonance33)SpindleHarmonics.treatments.forEach((t,i)=>{
+    $("preset26").add(new Option("Rowan · "+t+" 3.3","r33-"+i));
+  });
+  if(globalThis.SpindleActor32){
+    $("preset26").add(new Option("Rowan · Neural Natural 3.2","n32-Rowan"));
+    $("preset26").add(new Option("Rowan · Neural Studio 3.2","s32-Rowan"));
+  }
+  if(globalThis.SpindlePurity)for(const name of SpindlePurity.names){
+    $("preset26").add(new Option(name+" · Clean 3.1","v31-"+name));
+    $("preset26").add(new Option(name+" · Studio Clean 3.1","s31-"+name));
+  }
+  if(globalThis.SpindleWaveform)for(const name of SpindleWaveform.names)$("preset26").add(new Option(name+" · Neural 3.0","v30-"+name));
+  if(voice29)for(const name of voice29.names)$("preset26").add(new Option(name+" · Natural 2.9","v29-"+name));
   if(natural)for(const name of natural.names)$("preset26").add(new Option(name+" · 2.7","new-"+name));
   if(synth)for(const name of synth.names)$("preset26").add(new Option(name+" · Classic",name));
   function setStrict(on,persist=true){
@@ -149,13 +163,18 @@
     $("strict26").setAttribute("aria-pressed",String(on));
     $("story").disabled=$("cast").disabled=on;
     $("stock26").hidden=on;$("original26").hidden=$("confirm26").hidden=!on;
-    $("design26").textContent=on?"Voice Designer 2.8 & laboratory ↗":"Kokoro credits and source details ↗";
+    $("design26").textContent=on?"Voice Designer 3.3 & laboratory ↗":"Kokoro credits and source details ↗";
     if(persist)chrome.storage.local.set({reading26:on});
     draw();
   }
   function selectedIndependent(){
     const preset=$("preset26").value;
     if(preset==="mine")return design;
+    if(/^r33-[0-2]$/.test(preset))return {name:"Rowan",engine:"3.3",values:{},direction:{mode:"Neural",treatment:SpindleHarmonics.treatments[+preset.at(-1)]},epochs:4};
+    if(/^[ns]32-Rowan$/.test(preset))return {name:"Rowan",engine:"3.2",values:{},direction:{mode:"Neural",treatment:preset[0]==="n"?"Neural Natural":"Neural Studio"},epochs:4};
+    if(/^[vs]31-/.test(preset))return {name:preset.slice(4),engine:"3.1",values:{},direction:{mode:"Neural",treatment:preset[0]==="v"?"Clean":"Studio Clean"},epochs:4};
+    if(preset.startsWith("v30-"))return {name:preset.slice(4),engine:"3.0",values:{},direction:{mode:"Neural"},epochs:4};
+    if(preset.startsWith("v29-"))return {name:preset.slice(4),engine:"2.9",values:{},direction:{},epochs:4};
     if(preset.startsWith("net-"))return {name:preset.slice(4),values:{},direction:{},epochs:4};
     if(preset.startsWith("new-"))return {name:preset.slice(4),values:{},direction:{}};
     return {name:preset,values:{}};
@@ -189,7 +208,22 @@
     loaded26=true;
     if(design26&&synth){
       try{
-        if(design26.format==="Spindle numerical design 2.8"){
+        if(design26.format==="Spindle numerical design 3.3"){
+          const d=SpindleResonance33.design(design26);
+          design={engine:"3.3",name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
+        }else if(design26.format==="Spindle numerical design 3.2"){
+          const d=SpindleActor32.design(design26);
+          design={engine:"3.2",name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
+        }else if(design26.format==="Spindle numerical design 3.1"){
+          const d=SpindlePurity.design(design26);
+          design={engine:"3.1",name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
+        }else if(design26.format==="Spindle numerical design 3.0"){
+          const d=SpindleWaveform.design(design26);
+          design={engine:"3.0",name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
+        }else if(design26.format==="Spindle numerical design 2.9"){
+          const d=voice29.design(design26);
+          design={engine:"2.9",name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
+        }else if(design26.format==="Spindle numerical design 2.8"){
           const d=neural.design(design26);
           design={name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
         }else if(design26.format==="Spindle numerical design 2.7"){
@@ -236,7 +270,9 @@
       active ? "Preparing local speech…" : "Ready · Local Kokoro speech");
   }
 
+  let scene32={};
   function reset(disconnect) {
+    scene32={};
     version++;
     if (source) { source.onended = null; source.stop(); source.disconnect(); source = null; }
     ready.clear();
@@ -310,8 +346,8 @@
         if(isolated){
           if(!synth||!$("permit26").checked)return fail("Confirm the text source before independent reading.");
           const chosen=selectedIndependent();
-          const engine=chosen.epochs?neural:chosen.direction?natural:synth;
-          const {pcm}=engine.render(parts[want],chosen.name,chosen.values,"",Number($("speed").value),chosen.direction,chosen.epochs);
+          const engine=chosen.engine==="3.3"?SpindleResonance33:chosen.engine==="3.2"?SpindleActor32:chosen.engine==="3.1"?SpindlePurity:chosen.engine==="3.0"?SpindleWaveform:chosen.engine==="2.9"?voice29:chosen.epochs?neural:chosen.direction?natural:synth;
+          const {pcm}=engine.render(parts[want],chosen.name,chosen.values,"",Number($("speed").value),chosen.direction,chosen.epochs,["3.2","3.3"].includes(chosen.engine)?scene32:undefined);
           const buffer=context.createBuffer(1,pcm.length,24000);buffer.copyToChannel(pcm,0);
           ready.set(want,buffer);if(!source)return pump();
           draw();return;

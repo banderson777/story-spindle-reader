@@ -32,10 +32,39 @@ with tempfile.TemporaryDirectory() as d:
         try:
             blocked(lambda:writer.append(dict(frame,index=1),None))
             blocked(lambda:writer.append(dict(frame,voice="bm_george"),None))
-            writer.append(frame,None)
+            blocked(lambda:writer.append(dict(frame,voice="Rowan"),None))
+            blocked(lambda:writer.append(dict(frame,engine="2.9",voice="bm_george"),None))
+            blocked(lambda:writer.append(dict(frame,engine="2.9",epochs=0),None))
+            candidate=dict(frame,engine="3.0",voice="Rowan",mode="Neural Master")
+            blocked(lambda:writer.append(dict(frame,engine="3.0"),None))
+            blocked(lambda:writer.append(dict(candidate,mode="stock"),None))
+            blocked(lambda:writer.append(dict(candidate,voice="bf_isabella"),None))
+            blocked(lambda:writer.append(dict(candidate,epochs=1),None))
+            clean=dict(candidate,engine="3.1",treatment="Studio Clean")
+            for extra in [dict(treatment="unknown"),dict(mode="stock"),dict(voice="bm_george"),dict(epochs=2),dict(recording="x")]:
+                blocked(lambda:writer.append(dict(clean,**extra),None))
+            blocked(lambda:writer.append(dict(candidate,engine="3.1"),None))
+            blocked(lambda:writer.append(dict(clean,engine="3.0"),None))
+            trial=dict(clean,engine="3.2",treatment="Neural Studio")
+            for extra in [dict(treatment="other"),dict(mode="Classic"),dict(voice="bm_george"),dict(epochs=1),dict(recording="x")]:
+                blocked(lambda:writer.append(dict(trial,**extra),None))
+            blocked(lambda:writer.append(dict(trial,engine="3.1"),None))
+            resonance=dict(trial,engine="3.3",treatment="Studio Resonance")
+            for extra in [dict(mode="Classic"),dict(voice="bm_george"),dict(epochs=2),dict(engine="3.2"),dict(treatment="Unverified")]:
+                blocked(lambda:writer.append(dict(resonance,**extra),None))
+            writer.append(candidate if fmt=="master" else resonance if fmt=="mp3-320" else clean if fmt.startswith("mp3") else trial,None)
             emitted=writer.finish(dict(op="finish28",count=1))
             p=Path(emitted["path"])
             assert p.parent.samefile(dest) and "Independent" in Path(emitted["credits"]).read_text("utf8")
+            if fmt=="master":assert "3.0 Neural Master Rowan" in Path(emitted["credits"]).read_text("utf8")
+            if fmt=="wav":
+                assert "independent-32.1" in Path(emitted["credits"]).read_text("utf8")
+            if fmt.startswith("mp3"):
+                credits=Path(emitted["credits"]).read_text("utf8")
+                if fmt=="mp3-320":
+                    assert "3.3 Neural Master / Studio Resonance Rowan" in credits and "independent-33.1" in credits
+                else:
+                    assert "3.1 Neural Master / Studio Clean Rowan" in credits and "waveform-31.1" in credits
             stream=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(p)]))["streams"][0]
             assert int(stream["channels"])==1
             if fmt.startswith("mp3"):

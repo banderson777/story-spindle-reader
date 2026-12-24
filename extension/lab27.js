@@ -2,13 +2,21 @@
 // The independent laboratory runs with connect-src 'none' and no stock bridge.
 (()=>{
   "use strict";
-  const neural=document.documentElement.dataset.engine==="neural";
-  const $=id=>document.getElementById(id),engine=neural?globalThis.SpindleNeural:globalThis.SpindleNatural,wave=globalThis.SpindleWave;
+  const resonance33=document.documentElement.dataset.engine==="resonance33";
+  const actor32=resonance33||document.documentElement.dataset.engine==="actor32";
+  const purity=actor32||document.documentElement.dataset.engine==="purity";
+  const wave30=purity||document.documentElement.dataset.engine==="waveform";
+  const latest=wave30||document.documentElement.dataset.engine==="voice29";
+  const neural=latest||document.documentElement.dataset.engine==="neural";
+  const $=id=>document.getElementById(id),engine=resonance33?globalThis.SpindleResonance33:actor32?globalThis.SpindleActor32:purity?globalThis.SpindlePurity:wave30?globalThis.SpindleWaveform:latest?globalThis.SpindleVoice29:neural?globalThis.SpindleNeural:globalThis.SpindleNatural,wave=globalThis.SpindleWave;
   const benchmark=document.documentElement.dataset.engine==="comparison";
   const bridge=globalThis.SpindleKokoro;
   const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
   const example="I thought YOU were gone. Can you hear the river?";
   const qualities=["Clarity","Naturalness","Smoothness","Pitch variation","Emotional fit","Breathing","Rhythm","Listening comfort"];
+  if(resonance33)qualities.push("Vowel stability","Consonant clarity","Breath balance","Long-form comfort");
+  if(actor32)qualities.push("Identity consistency","Ease of listening over time");
+  if(latest)qualities.push("Warmth","Voice consistency","Emotional authenticity","Articulation");
   const clamp=x=>Math.max(0,Math.min(100,Math.round(x)));
   function shuffled(rows){
     for(let i=rows.length-1;i>0;i--){
@@ -19,7 +27,7 @@
   function mount(editor){
     if(benchmark!==Boolean(bridge)||benchmark===Boolean(editor))throw Error("Incorrect laboratory source.");
     let design=null,profileError=false,round=0,job=0,working=false,playing,ctx,editorBusy=false;
-    let samples=[],chosen=-1,revealed=false,snapshot="",profileReadError=false;
+    let blindScores=null,samples=[],chosen=-1,revealed=false,snapshot="",profileReadError=false;
     const root=$("lab");
     root.innerHTML='<div class="bar"><small>Listening tests · 2.7</small><span id="modeNote"></span></div>'+
       '<h2>Naturalness Laboratory</h2><p id="labIntro"></p>'+
@@ -41,6 +49,44 @@
       $("memory").querySelector("p").textContent="Learn 12 enhancement settings for this preset and primary emotion. Your choice and optional scores guide the next tuning. Only settings, numerical preference weights and a count are saved locally.";
       $("forget").textContent="Forget this voice and mood";
     }
+    if(latest){
+      root.querySelector("small").textContent="Listening tests · 2.9";
+      root.querySelector("h2").textContent="Naturalness Laboratory 2.0";
+      $("session").add(new Option("My design vs. Neural 2.8","neural"));
+      $("session").querySelector('[value="voices"]').textContent="My design + twelve presets";
+      $("memory").querySelector("p").textContent="Learn the 16 new controls from your choices and scores. Each preset, primary emotion and reading style has separate numerical preferences. No text, audio or listener details are stored.";
+      $("forget").textContent="Forget this preference";
+      const choices=el("div","");choices.id="choices29";
+      const label=el("label","Listening preference for"),style=el("select","");style.id="purpose29";
+      for(const [i,title] of ["Narration","Children’s storytelling","Drama","Comedy","Suspense","Romance","Documentary",
+        ...(actor32?["Historical fiction","Character dialogue"]:[]),...Array.from({length:8},(_,i)=>"Character "+(i+1))].entries())style.add(new Option(title,String(i)));
+      label.append(style);choices.append(label);$("localOptions").append(choices);
+      style.onchange=()=>{clear();sync();};
+      $("localOptions").append(el("p","Blind playback matches the average level of active speech. The Neural 2.8 comparison uses matching shared settings. New regional voices use the nearest earlier pronunciation. Signal measurements appear after reveal."));
+    }
+    if(wave30){
+      root.querySelector("small").textContent=purity?"Listening tests · 3.1":"Listening tests · 3.0";
+      root.querySelector("h2").textContent=purity?"Naturalness Laboratory 3.1":"Naturalness Laboratory 3.0";
+      $("session").add(new Option("Neural vs. Natural 2.9","pair30"),1);
+      $("session").add(new Option("Natural vs. Neural vs. Master","trio30"),2);
+      $("memory").querySelector("p").textContent="Tune the 16 waveform controls. Preference learning requires Neural or Neural Master. Choices stay separate for each preset, emotion and purpose.";
+      if(purity)$("session").add(new Option("Compare all three acoustic treatments","treatments31"),1);
+      if(actor32){
+        root.querySelector("small").textContent="Listening tests · 3.2";
+        root.querySelector("h2").textContent="Naturalness Laboratory 3.2";
+        $("session").add(new Option("Compare four versions · blind","trial32"),0);
+        $("session").value="trial32";
+        $("memory").querySelector("p").textContent="Choose Tune my design with Neural Natural or Neural Studio. Your choices refine the 16 advanced controls separately for each voice, emotion and reading style.";
+      }
+      if(resonance33){
+        root.querySelector("small").textContent="Listening tests · 3.3";
+        root.querySelector("h2").textContent="Naturalness Laboratory 3.3";
+        $("session").add(new Option("Compare five versions · blind","trial33"),0);
+        $("session").value="trial33";
+        $("memory").querySelector("p").textContent="Tune with a Resonance treatment. Preferences for the 16 harmonic controls stay separate by voice, emotion and reading style.";
+      }
+      SpindleLab30.history(root);
+    }
     const mode=()=>benchmark?"benchmark":$("session").value;
     const msg=s=>$("labStatus").textContent=s;
     const approved=()=>$("consent").checked&&$("words").value.trim()&&!profileError;
@@ -49,7 +95,7 @@
     const letter=i=>"Take "+String.fromCharCode(65+i);
     const state=()=>samples[chosen];
     const choices=()=>samples.length&&samples.every(s=>s.heard);
-    const key=()=>neural?"spindle.28.tuning."+$("voice").value+"."+$("lead").value:"spindle.27.tuning."+$("voice").value;
+    const key=()=>latest?(resonance33?"spindle.33.tuning.":actor32?"spindle.32.tuning.":purity?"spindle.31.tuning.":wave30?"spindle.30.tuning.":"spindle.29.tuning.")+$("voice").value+"."+$("lead").value+"."+$("purpose29").value:neural?"spindle.28.tuning."+$("voice").value+"."+$("lead").value:"spindle.27.tuning."+$("voice").value;
     function preferences(){
       if(benchmark)return;
       try{
@@ -94,6 +140,7 @@
       $("discard").disabled=busy||(!samples.length&&!working);
       $("labStop").disabled=!playing&&!working;
       if(!benchmark)$("session").disabled=locked;
+      if(latest)$("purpose29").disabled=locked;
       $("prefer").hidden=mode()!=="tune";
       $("prefer").disabled=locked||!choices()||!state()?.heard;
       $("scorecard").disabled=locked||!revealed;
@@ -115,13 +162,16 @@
       sync();
     }
     function clear(){
-      job++;working=false;bridge?.close();stop();samples=[];chosen=-1;revealed=false;snapshot="";
+      job++;working=false;bridge?.close();stop();blindScores=null;samples=[];chosen=-1;revealed=false;snapshot="";
       $("listen").replaceChildren();sync();
       msg(approved()?"Ready for a new round.":"Add a passage and confirm its source above.");
     }
     function setDirection(d){
       if(benchmark)return;
       const config=engine.direction(d);
+      if(wave30)$("synthesis").value=config.mode;
+      if(purity)$("treatment").value=config.treatment;
+      if(actor32)for(const k of ["intent","relationship","delivery"])$(k+"32").value=config[k];
       for(const k of ["lead","shade","blend","region"])$(k).value=config[k];
       $("mixVal").value=config.blend+"%";
       for(const [k,pair] of Object.entries(config.effects))pair.forEach((value,i)=>$("e-"+k+i).value=value);
@@ -129,7 +179,7 @@
     function direction(){
       const effects={};
       for(const k of Object.keys(engine.gestures))effects[k]=[0,1].map(i=>Number($("e-"+k+i).value));
-      return engine.direction({lead:$("lead").value,shade:$("shade").value,blend:+$("blend").value,region:$("region").value,effects});
+      return engine.direction({lead:$("lead").value,shade:$("shade").value,blend:+$("blend").value,region:$("region").value,effects,...(actor32?{intent:$("intent32").value,relationship:$("relationship32").value,delivery:$("delivery32").value}:{}),...(purity?{treatment:$("treatment").value}:{}),...(wave30?{mode:$("synthesis").value}:{})});
     }
     function selectVoice(){
       if(benchmark)return;
@@ -151,13 +201,14 @@
         try{
           if(file.size>4500||!file.name.toLowerCase().endsWith(".json"))throw Error();
           const data=JSON.parse(await file.text());if(id!==job)return;
-          design=data.format==="Spindle numerical design 2.8"?SpindleNeural.design(data):engine.design(data);profileError=false;$("loaded").textContent="Numerical design ready.";
+          design=data.format==="Spindle numerical design 3.3"?SpindleResonance33.design(data):data.format==="Spindle numerical design 3.2"?SpindleActor32.design(data):data.format==="Spindle numerical design 3.1"?SpindlePurity.design(data):data.format==="Spindle numerical design 3.0"?SpindleWaveform.design(data):data.format==="Spindle numerical design 2.9"?SpindleVoice29.design(data):data.format==="Spindle numerical design 2.8"?SpindleNeural.design(data):engine.design(data);profileError=false;$("loaded").textContent="Numerical design ready.";
         }catch{if(id===job)$("loaded").textContent="Invalid design. Choose a saved numerical preset or reload to clear.";}
         sync();
       };
     }else{
       $("localOptions").hidden=$("memory").hidden=false;
       $("session").onchange=clear;
+      if(actor32)for(const k of ["intent","relationship","delivery"])$(k+"32").onchange=()=>editor.invalidate();
       $("remember").onchange=()=>{if($("remember").checked&&preferences())msg("Saved settings available. Choose Apply preferences to use them.");};
       $("lead").add(new Option("Auto","Auto"));
       for(const key of Object.keys(engine.moods))for(const id of ["lead","shade"])$(id).add(new Option(key,key));
@@ -190,14 +241,58 @@
       const field=el("label",label),select=el("select","");
       select.add(new Option("Unrated",""));
       for(let i=1;i<=5;i++)select.add(new Option(String(i),String(i)));
-      select.onchange=()=>{if(state())state().scores[label]=select.value?+select.value:null;};
+      select.onchange=()=>{
+        if(!state())return;
+        state().scores[label]=select.value?+select.value:null;
+        if(latest&&revealed&&["neural","pair30","trio30","trial32","trial33"].includes(mode()))msg("Scores were edited after reveal. Start another round to rate blind.");
+      };
       field.append(select);$("ratings").append(field);
     }
     function candidates(s){
+      if(resonance33&&mode()==="trial33"){
+        if(!s.direction.mode.startsWith("Neural"))throw Error("Choose Neural or Neural Master to compare five versions.");
+        return ["Studio Clean","Neural Studio",...SpindleHarmonics.treatments].map(treatment=>
+          ({...s,name:treatment,direction:{...s.direction,treatment}}));
+      }
+      if(actor32&&mode()==="trial32"){
+        if(!s.direction.mode.startsWith("Neural"))throw Error("Choose Neural or Neural Master to compare all four versions.");
+        return ["Original","Studio Clean","Neural Natural","Neural Studio"].map(treatment=>
+          ({...s,name:treatment,direction:{...s.direction,treatment}}));
+      }
+      if(purity&&mode()==="treatments31")return SpindlePurity.treatments.map(treatment=>
+        ({...s,name:treatment,direction:{...s.direction,treatment}}));
+      if(wave30&&["pair30","trio30"].includes(mode())){
+        const variants=["Natural","Neural"];
+        if(mode()==="trio30")variants.push("Neural Master");
+        return variants.map(m=>({...s,name:m==="Natural"?"Natural Voice 2.9":m+" 3.0",direction:{...s.direction,mode:m,...(purity?{treatment:"Original"}:{})}}));
+      }
       if(mode()==="tune"){
         // Search in opposite directions around the current design, keeping identity fixed.
         const axis=round++%4,scale=round<=4?16:11;
-        const axes=neural?[
+        if(wave30&&!s.direction.mode.startsWith("Neural"))throw Error("Choose Neural or Neural Master to tune the waveform.");
+        if(resonance33&&!engine.resonant(s.direction.treatment))throw Error("Choose a Resonance treatment before tuning.");
+        if(actor32&&!engine.advanced(s.direction.treatment))throw Error("Choose Neural Natural or Neural Studio for advanced tuning.");
+        const axes=resonance33?[
+          {feeling33:1,travel33:.76,anchor33:-.65,detail33:.8},
+          {smooth33:1,aperture33:.71,link33:.79,phase33:.72},
+          {warmth33:1,balance33:-.75,decay33:.67,overtone33:-.8},
+          {softness33:.85,sync33:.68,flow33:.97,stable33:.7}
+        ]:actor32?[
+          {spontaneous:.72,pitchBend:1,subtle:-.8,conversational:.83},
+          {articulate:-1,softEdge:.76,fluidVowel:.8,flex:.7},
+          {foldSoft:.85,cavity:1,complexity:-.74,polish:.53},
+          {exertion:.87,connection:.83,breathLink:.7,steadyAir:-.63}
+        ]:wave30?[
+          {texture:1,momentum:.84,drift:.7,identity:-.55},
+          {attack:-.82,continuity:1,sustain:.67,airMix:.6},
+          {density:1,transparency:-.57,purity:.68,excitation:.52},
+          {waveform:.87,suppress:1,deess:.62,spectral:.8}
+        ]:latest?[
+          {shift:.9,vulnerability:1,effort:.65,stretch:.75},
+          {blending:1,reduction:.7,jaw:-.5,tongue:-.6},
+          {openness:.8,tractLength:.7,chest:1,rounding:.6},
+          {pressure:-.9,closure:-.8,elasticity:.85,onset:-1}
+        ]:neural?[
           {refine:.7,emotion:-1,organic:.85,breathing:.6},
           {transition:1,consonant:-.6,vowels:.55,organic:.65},
           {resonance:.9,softness:.65,harmonic:.75,breathing:.55},
@@ -215,6 +310,17 @@
           return {voice:s.voice,name:sign?descriptions[axis][sign>0?1:0]:"Current design",values,direction:s.direction};
         });
       }
+      if(latest&&["neural","classic","natural"].includes(mode())){
+        const old=engine.baseline(wave30?engine.previous(s):s);
+        const row={...old,old:true,name:"Neural 2.8"};
+        if(mode()!=="neural"){
+          const classic=mode()==="classic";
+          row.name=classic?"Classic 2.6":"Natural 2.7";
+          row.classic=classic;row.natural=!classic;
+          row.values=Object.fromEntries(Object.keys((classic?SpindleSpeech:SpindleNatural).controls).map(k=>[k,s.values[k]]));
+        }
+        return [{...s,name:purity?s.direction.mode+" · "+s.direction.treatment:wave30?s.direction.mode+" 3.0":"Natural Voice 2.9"},row];
+      }
       if(mode()==="classic"){
         const values=Object.fromEntries(Object.keys(SpindleSpeech.controls).map(k=>[k,s.values[k]]));
         return [{...s,name:neural?"Neural 2.8":"Natural 2.7"},{voice:s.voice,name:"Classic 2.6",values,classic:true}];
@@ -231,10 +337,34 @@
       }
       return rows;
     }
+    // Match active audio levels for listening only. Never alter the
+    // rendered source or analyse licensed benchmark signals.
+    function matchLevels(rows){
+      let target=Infinity;
+      for(const row of rows){
+        let energy=0,count=0;
+        for(let i=0;i<row.pcm.length;i+=480){
+          const end=Math.min(row.pcm.length,i+480);
+          let sum=0;
+          for(let j=i;j<end;j++)sum+=row.pcm[j]**2;
+          if(sum>.00012*(end-i)){energy+=sum;count+=end-i;}
+        }
+        row.rms=Math.sqrt(energy/count);
+        if(!(row.rms>0))throw Error("Silent take. Adjust the voice before comparing.");
+        target=Math.min(target,row.rms);
+      }
+      for(const row of rows){
+        const gain=target/row.rms;
+        row.metrics.playbackGain=+gain.toFixed(5);
+        for(let j=0;j<row.pcm.length;j++)row.pcm[j]*=gain;
+      }
+    }
     function diagnostics(r){
       const m=r.metrics;
       const lengths=r.plan.filter(e=>e.p==="_"&&!e.kind&&e.ms>=80).map(e=>Math.round(e.ms));
-      return {seconds:m.seconds,wpm:m.wpm,clipped:m.clipped,jumps:m.jumps,activity:m.activity,
+      return {...(resonance33?{monitor33:m.monitor33}:{}),...(actor32?{monitor32:m.monitor32}:{}),...(purity?{acoustic:m.acoustic}:{}),...(wave30?{backend:m.backend,passes:m.passes,identityShiftSt:m.identityShiftSt,signalChangePct:m.signalChangePct}:{}),...(latest?{vowelJoinDb:m.vowelJoinDb,pitchJoinSemitones:m.pitchJoinSemitones,
+          smoothnessRms:m.smoothnessRms,rhythmSpread:m.rhythmSpread,spectralBalanceDb:m.spectralBalanceDb,
+          moodChanges:m.moodChanges,midWordBreaths:m.midWordBreaths}:{}),seconds:m.seconds,wpm:m.wpm,clipped:m.clipped,jumps:m.jumps,activity:m.activity,
         hardJoins:m.hardJoins,edgeRatio:m.edgeRatio,evenTiming:m.evenTiming,guessed:m.guessed,plannedHz:m.plannedHz,breaths:m.breaths,pausesMs:lengths};
     }
     async function prepare(){
@@ -258,13 +388,15 @@
             if(job!==id||!valid())return;
             pcm=await bridge.speak(s.text,row.stock,1);
           }else{
-            const synth=row.classic?SpindleSpeech:row.natural?SpindleNatural:row.epochs?SpindleNeural:engine;
-            const r=synth.render(s.text,row.voice,row.values,s.rules,s.speed,row.direction,row.epochs);
+            const synth=(resonance33&&!row.old)||row.format==="Spindle numerical design 3.3"?SpindleResonance33:(actor32&&!row.old)||row.format==="Spindle numerical design 3.2"?SpindleActor32:(purity&&!row.old)||row.format==="Spindle numerical design 3.1"?SpindlePurity:wave30&&!row.old||row.format==="Spindle numerical design 3.0"?SpindleWaveform:row.classic?SpindleSpeech:row.natural?SpindleNatural:row.old?SpindleNeural:latest||row.format==="Spindle numerical design 2.9"?SpindleVoice29:row.epochs?SpindleNeural:engine;
+            const run=wave30&&synth===engine&&$("gpu30").checked?synth.renderGPU:synth.render;
+            const r=await run(s.text,row.voice,row.values,s.rules,s.speed,row.direction,row.epochs);
             pcm=r.pcm;metrics=diagnostics(r);
           }
           if(job!==id||!valid())return;
           ready.push({name:row.name,values:mode()==="tune"?row.values:undefined,pcm,metrics,scores:{},heard:false});
         }
+        if(latest)matchLevels(ready);
         samples=shuffled(ready);
         for(const [i] of samples.entries()){
           const b=el("button","");b.append(el("strong",""),el("span",""));b.onclick=()=>listen(i);$("listen").append(b);
@@ -277,6 +409,7 @@
       if(working||editorBusy||!valid())return;
       try{
         stop();editor?.halt();editor?.buttons();chosen=index;
+        if(wave30)SpindleLab30.stop();
         const take=state();$("letter").textContent=letter(index);
         [...$("ratings").querySelectorAll("select")].forEach((field,i)=>field.value=take.scores[qualities[i]]||"");
         ctx??=new AudioContext();
@@ -296,11 +429,40 @@
     $("discard").onclick=clear;
     $("reveal").onclick=()=>{
       if(!valid()||!choices())return;
+      if(latest)blindScores=samples.map(s=>({...s.scores}));
       revealed=true;sync();
       for(const [i,b] of [...$("listen").querySelectorAll("button")].entries()){
         const m=samples[i].metrics;
         b.append(el("em",m?[m.wpm+" wpm",m.jumps+" jumps",m.clipped+" clipped",m.guessed+" guesses",
-          m.plannedHz?.length?"Pitch plan "+m.plannedHz.join("–")+" Hz":"",m.breaths!=null?m.breaths+" breaths":""].filter(Boolean).join(" · "):"Licensed · playback only"));
+          m.plannedHz?.length?"Pitch plan "+m.plannedHz.join("–")+" Hz":"",m.breaths!=null?m.breaths+" breaths":"",
+          m.monitor33?(m.monitor33.periodicity!=null?"Measured periodicity "+m.monitor33.periodicity:""):m.monitor32?.vowelPeriodicity!=null?"Vowel periodicity "+m.monitor32.vowelPeriodicity:"",m.acoustic?m.acoustic.after.flags+" listening cues":"",m.rhythmSpread!=null?m.rhythmSpread+"% timing spread":"",
+          m.moodChanges!=null?m.moodChanges+" mood changes":""].filter(Boolean).join(" · "):"Licensed · playback only"));
+      }
+      if(wave30)SpindleLab30.record(samples,mode());
+      if(resonance33&&mode()==="trial33"){
+        const rated=samples.filter(s=>Number.isFinite(s.scores.Naturalness));
+        if(rated.length!==5)msg("Rate naturalness on all five takes before revealing to compare your choices. Save a scorecard or try a new passage.");
+        else{
+          const top=Math.max(...rated.map(s=>s.scores.Naturalness));
+          msg("Highest naturalness score · "+top+"/5 · "+rated.filter(s=>s.scores.Naturalness===top).map(s=>s.name).join(", ")+". Repeat with unfamiliar lines before changing any defaults.");
+        }
+        return;
+      }
+      if(actor32&&mode()==="trial32"){
+        const scores=t=>samples.find(s=>s.name===t).scores;
+        const delta=key=>scores("Neural Studio")[key]-scores("Studio Clean")[key];
+        const keys=["Naturalness","Smoothness","Emotional fit"];
+        msg(keys.every(k=>Number.isFinite(scores("Studio Clean")[k])&&Number.isFinite(scores("Neural Studio")[k]))?
+          "Your blind ratings for Neural Studio relative to Studio Clean · "+keys.map(k=>k+" "+(delta(k)>0?"+":"")+delta(k)).join(" · ")+". Repeat with other lines before changing your defaults.":
+          "Rate smoothness, naturalness and emotional fit before reveal for a direct comparison. Save your scorecard or try another passage.");
+        return;
+      }
+      if(latest&&["neural","pair30"].includes(mode())){
+        const results=samples.map(s=>s.scores.Naturalness);
+        const winner=results[0]===results[1]?"Both versions received the same naturalness rating.":
+          samples[results[0]>results[1]?0:1].name+" received your higher naturalness rating.";
+        msg(results.every(Number.isFinite)?winner+" Save a scorecard to keep this comparison.":"For a blind comparison, rate naturalness on both takes before revealing the voices.");
+        return;
       }
       msg("Scores reflect your judgement. Pitch and breaths describe the plan. Save a scorecard before changing this round.");
     };
@@ -310,10 +472,10 @@
       try{
         const pin=await wave.checkRegister(SpindleRegister);
         if(job!==id||!valid())return;
-        const report={version:neural?"2.8":"2.7",mode:mode(),registerSha256:pin,scale:"1–5, higher is better. Blank means unrated.",
+        const report={...(latest?{blindScores,purpose:+$("purpose29").value,preset:$("voice").value,epochs:engine.epochs(),direction:direction(),settings:inputs().values}:{}),version:resonance33?"3.3":actor32?"3.2":purity?"3.1":wave30?"3.0":latest?"2.9":neural?"2.8":"2.7",mode:mode(),registerSha256:pin,scale:"1–5, higher is better. Blank means unrated.",
           results:samples.map(({name,metrics,scores},i)=>({take:letter(i),name,metrics,scores})),
           ...(benchmark?{credits:SpindleRegister.credits}:{})};
-        wave.download(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),"spindle-listening-27.json");
+        wave.download(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),resonance33?"spindle-listening-33.json":actor32?"spindle-listening-32.json":purity?"spindle-listening-31.json":wave30?"spindle-listening-30.json":latest?"spindle-listening-29.json":"spindle-listening-27.json");
       }catch(e){msg(e.message);}
     };
     window.addEventListener("pagehide",()=>{clear();ctx?.close();ctx=null;});

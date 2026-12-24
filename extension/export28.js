@@ -81,7 +81,11 @@ function independent(id){
   if(designs.has(id))return designs.get(id);
   if(id==="current")return source.voice;
   const [engine,name]=id.split("/");
-  return {name,values:{},direction:engine==="2.6"?undefined:{},epochs:engine==="2.8"?4:undefined};
+  if(/^r33-[0-2]$/.test(engine))return {name,engine:"3.3",values:{},direction:{mode:"Neural",treatment:SpindleHarmonics.treatments[+engine.at(-1)]},epochs:4};
+  if(engine==="3.2"||engine==="studio32")return {name,engine:"3.2",values:{},direction:{mode:"Neural",treatment:engine==="studio32"?"Neural Studio":"Neural Natural"},epochs:4};
+  if(engine==="3.1"||engine==="studio31")return {name,engine:"3.1",values:{},direction:{mode:"Neural",treatment:engine==="studio31"?"Studio Clean":"Clean"},epochs:4};
+  if(engine==="3.0"||engine==="master30")return {name,engine:"3.0",values:{},direction:{mode:engine==="master30"?"Neural Master":"Neural"},epochs:4};
+  return {name,engine,values:{},direction:engine==="2.6"?undefined:{},epochs:["2.8","2.9"].includes(engine)?4:undefined};
 }
 function options(select){
   select.replaceChildren();
@@ -136,7 +140,17 @@ async function load(whole){
   voices.clear();
   if(source.independent){
     const selected=source.voice;
-    if(!manual)voices.set("current",selected.name+" · Reader "+(selected.epochs?"2.8":selected.direction?"2.7":"2.6"));
+    if(!manual)voices.set("current",selected.name+" · Reader "+(["3.1","3.2","3.3"].includes(selected.engine)?selected.engine+" · "+selected.direction.mode+" · "+selected.direction.treatment:selected.engine==="3.0"?"3.0 · "+selected.direction.mode:selected.engine==="2.9"?"2.9":selected.epochs?"2.8":selected.direction?"2.7":"2.6"));
+    SpindleHarmonics.treatments.forEach((t,i)=>voices.set("r33-"+i+"/Rowan","Rowan · "+t+" 3.3"));
+    voices.set("3.2/Rowan","Rowan · Neural Natural 3.2");
+    voices.set("studio32/Rowan","Rowan · Neural Studio 3.2");
+    for(const name of SpindlePurity.names){
+      voices.set("3.1/"+name,name+" · Clean 3.1");
+      voices.set("studio31/"+name,name+" · Studio Clean 3.1");
+    }
+    for(const name of SpindleWaveform.names)voices.set("3.0/"+name,name+" · Neural 3.0");
+    for(const name of SpindleWaveform.names)voices.set("master30/"+name,name+" · Neural Master 3.0");
+    for(const name of SpindleVoice29.names)voices.set("2.9/"+name,name+" · 2.9");
     for(const engine of ["2.8","2.7","2.6"])for(const name of SpindleSpeech.names)voices.set(engine+"/"+name,name+" · "+engine);
     $("profileLabel").hidden=false;
     for(const [id,d] of designs)voices.set(id,d.name+" · "+id);
@@ -153,18 +167,21 @@ async function write(lines,label,progress){
   const independentMode=source.independent;
   await send({op:"start28",format:$("format").value,approved:true,name:label,key:folder.key,source:independentMode?"independent":"kokoro"});
   let index=0;
+  const scenes=new Map();
   for(const line of lines){
     if(cancelled)throw Error("Cancelled.");
     const id=($("cast").checked&&line.dialogue&&roles.get(role(line))?.value)||$("narrator").value;
     if(!voices.has(id))throw Error("Select a voice for each speaker.");
     const speed=+$("speed").value;
     if(independentMode){
-      const v=independent(id),engine=v.epochs?"2.8":v.direction?"2.7":"2.6";
-      const speech=v.epochs?SpindleNeural:v.direction?SpindleNatural:SpindleSpeech;
-      const result=speech.render(line.text,v.name,v.values,"",speed,v.direction,v.epochs);
+      const v=independent(id),engine=["3.1","3.2","3.3"].includes(v.engine)?v.engine:v.engine==="3.0"?"3.0":v.engine==="2.9"?"2.9":v.epochs?"2.8":v.direction?"2.7":"2.6";
+      const speech=engine==="3.3"?SpindleResonance33:engine==="3.2"?SpindleActor32:engine==="3.1"?SpindlePurity:engine==="3.0"?SpindleWaveform:engine==="2.9"?SpindleVoice29:v.epochs?SpindleNeural:v.direction?SpindleNatural:SpindleSpeech;
+      const speaker=JSON.stringify([id,line.dialogue?role(line):null]);
+      if(!scenes.has(speaker))scenes.set(speaker,{});
+      const result=speech.render(line.text,v.name,v.values,"",speed,v.direction,v.epochs,["3.2","3.3"].includes(engine)?scenes.get(speaker):undefined);
       const pcm=new Uint8Array(SpindleWave.pcm16(result.pcm).buffer);
       for(let start=0;start<pcm.length;start+=84000){
-        await send({op:"part28",pcm:pcm.subarray(start,start+84000).toBase64(),engine,voice:v.name,epochs:v.epochs||0,index:index++});
+        await send({op:"part28",pcm:pcm.subarray(start,start+84000).toBase64(),engine,...(["3.1","3.2","3.3"].includes(engine)?{mode:v.direction.mode,treatment:v.direction.treatment}:engine==="3.0"?{mode:v.direction.mode}:{}),voice:v.name,epochs:v.epochs||0,index:index++});
       }
     }else await send({op:"part28",voice:id,text:line.text,speed,index:index++});
     progress.value++;note("Rendering "+progress.value+" of "+progress.max+" passages…");
@@ -207,12 +224,13 @@ $("import28").onchange=async()=>{
   const file=$("import28").files[0];if(!file||!source?.independent)return;
   try{
     if(file.size>4500||!file.name.toLowerCase().endsWith(".json"))throw Error();
-    const d=SpindleNeural.design(JSON.parse(await file.text()));
+    const data=JSON.parse(await file.text()),engine=data.format==="Spindle numerical design 3.3"?"3.3":data.format==="Spindle numerical design 3.2"?"3.2":data.format==="Spindle numerical design 3.1"?"3.1":data.format==="Spindle numerical design 3.0"?"3.0":data.format==="Spindle numerical design 2.9"?"2.9":"2.8";
+    const d=(engine==="3.3"?SpindleResonance33:engine==="3.2"?SpindleActor32:engine==="3.1"?SpindlePurity:engine==="3.0"?SpindleWaveform:engine==="2.9"?SpindleVoice29:SpindleNeural).design(data);
     const id="Design "+(designs.size+1),label=d.voice+" · "+id;
-    designs.set(id,{name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs});
+    designs.set(id,{engine,name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs});
     voices.set(id,label);
     for(const select of [$("narrator"),...roles.values()])select.add(new Option(label,id));
-    $("designNote").textContent="Added "+label+" as a Neural 2.8 choice.";
+    $("designNote").textContent="Added "+label+" as a "+engine+" choice.";
   }catch{$("designNote").textContent="Choose a valid numerical design.";}
   finally{$("import28").value="";}
 };
