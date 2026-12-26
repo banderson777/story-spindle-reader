@@ -11,7 +11,7 @@ def inputs(output):
         r'virtual|loopback|stereo mix|what u hear|wave out|cable|soundboard|voicemeeter|monitor of|remote audio|broadcast|mixage stéréo|:', d, re.I)]
 
 
-def record(destination):
+def record(destination, parent=None):
     import tkinter as tk
     from tkinter import ttk
     exe = shutil.which("ffmpeg")
@@ -22,7 +22,8 @@ def record(destination):
     choices = inputs(result.stderr.decode("utf8",errors="replace"))
     if not choices:
         raise ValueError("No available microphone. Connect a physical microphone and check Windows privacy settings.")
-    window = tk.Tk()
+    window = tk.Toplevel(parent) if parent is not None else tk.Tk()
+    if parent is not None:window.grab_set()
     window.title("Story Spindle  ·  Live microphone only")
     window.attributes("-topmost", True)
     window.resizable(False, False)
@@ -80,7 +81,9 @@ def record(destination):
     start.pack(side="right",pady=8)
     ttk.Button(panel,text="Cancel",command=window.destroy).pack(side="left")
     window.after(120000,window.destroy)
-    try:window.mainloop()
+    try:
+        if parent is None:window.mainloop()
+        else:parent.wait_window(window)
     finally:
         if proc is not None and proc.poll() is None:
             proc.kill()

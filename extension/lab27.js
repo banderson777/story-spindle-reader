@@ -2,18 +2,20 @@
 // The independent laboratory runs with connect-src 'none' and no stock bridge.
 (()=>{
   "use strict";
-  const resonance33=document.documentElement.dataset.engine==="resonance33";
+  const clarity35=document.documentElement.dataset.engine==="clarity35",phrasing34=clarity35||document.documentElement.dataset.engine==="phrasing34",resonance33=phrasing34||document.documentElement.dataset.engine==="resonance33";
   const actor32=resonance33||document.documentElement.dataset.engine==="actor32";
   const purity=actor32||document.documentElement.dataset.engine==="purity";
   const wave30=purity||document.documentElement.dataset.engine==="waveform";
   const latest=wave30||document.documentElement.dataset.engine==="voice29";
   const neural=latest||document.documentElement.dataset.engine==="neural";
-  const $=id=>document.getElementById(id),engine=resonance33?globalThis.SpindleResonance33:actor32?globalThis.SpindleActor32:purity?globalThis.SpindlePurity:wave30?globalThis.SpindleWaveform:latest?globalThis.SpindleVoice29:neural?globalThis.SpindleNeural:globalThis.SpindleNatural,wave=globalThis.SpindleWave;
+  const $=id=>document.getElementById(id),engine=clarity35?globalThis.SpindleClarity35:phrasing34?globalThis.SpindlePhrasing34:resonance33?globalThis.SpindleResonance33:actor32?globalThis.SpindleActor32:purity?globalThis.SpindlePurity:wave30?globalThis.SpindleWaveform:latest?globalThis.SpindleVoice29:neural?globalThis.SpindleNeural:globalThis.SpindleNatural,wave=globalThis.SpindleWave;
   const benchmark=document.documentElement.dataset.engine==="comparison";
   const bridge=globalThis.SpindleKokoro;
   const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
   const example="I thought YOU were gone. Can you hear the river?";
   const qualities=["Clarity","Naturalness","Smoothness","Pitch variation","Emotional fit","Breathing","Rhythm","Listening comfort"];
+  if(clarity35)qualities.push("Freedom from muffling","Freedom from harshness","Ease of word recognition","Low listening effort");
+  if(phrasing34)qualities.push("Pronunciation accuracy","Conversational realism","Word emphasis","Vocal continuity","Ease of extended listening");
   if(resonance33)qualities.push("Vowel stability","Consonant clarity","Breath balance","Long-form comfort");
   if(actor32)qualities.push("Identity consistency","Ease of listening over time");
   if(latest)qualities.push("Warmth","Voice consistency","Emotional authenticity","Articulation");
@@ -85,6 +87,30 @@
         $("session").value="trial33";
         $("memory").querySelector("p").textContent="Tune with a Resonance treatment. Preferences for the 16 harmonic controls stay separate by voice, emotion and reading style.";
       }
+      if(phrasing34){
+        root.querySelector("small").textContent="Listening tests · 3.4";
+        root.querySelector("h2").textContent="Naturalness Laboratory 3.4";
+        $("session").add(new Option("Natural phrasing 3.4 vs. 3.3 · blind","trial34"),0);
+        $("session").value="trial34";
+        $("memory").querySelector("p").textContent="Tune the 16 phrasing controls for each voice, emotion and reading style. Only numbers are saved.";
+      }
+      if(clarity35){
+        root.querySelector("small").textContent="Listening tests · 3.5";
+        root.querySelector("h2").textContent="Naturalness Laboratory 4.0";
+        $("session").add(new Option("Hidden phrases · transcription","words35"),0);
+        $("session").add(new Option("Compare four clarity treatments · blind","trial35"),0);
+        $("session").value="trial35";
+        const box=el("div","");box.id="dictation35";box.hidden=true;
+        box.innerHTML='<label>Type the words you heard<input type="text" id="heard35" maxlength="220" autocomplete="off" spellcheck="false"></label><button id="lock35">Submit this answer</button><p id="answer35" role="status"></p>';
+        $("ratings").before(box);
+        $("lock35").onclick=()=>{
+          const t=state();
+          if(!t?.heard||!t.prompt||t.attempt||revealed||!valid())return;
+          t.attempt=SpindleMonitor35.errors(t.prompt,$("heard35").value);
+          t.draft="";sync();
+        };
+        $("heard35").oninput=()=>{if(state()&&!state().attempt)state().draft=$("heard35").value;};
+      }
       SpindleLab30.history(root);
     }
     const mode=()=>benchmark?"benchmark":$("session").value;
@@ -94,8 +120,8 @@
     const valid=()=>approved()&&snapshot===JSON.stringify(inputs());
     const letter=i=>"Take "+String.fromCharCode(65+i);
     const state=()=>samples[chosen];
-    const choices=()=>samples.length&&samples.every(s=>s.heard);
-    const key=()=>latest?(resonance33?"spindle.33.tuning.":actor32?"spindle.32.tuning.":purity?"spindle.31.tuning.":wave30?"spindle.30.tuning.":"spindle.29.tuning.")+$("voice").value+"."+$("lead").value+"."+$("purpose29").value:neural?"spindle.28.tuning."+$("voice").value+"."+$("lead").value:"spindle.27.tuning."+$("voice").value;
+    const choices=()=>samples.length&&samples.every(s=>s.heard&&(!s.prompt||s.attempt));
+    const key=()=>latest?(clarity35?"spindle.35.tuning.":phrasing34?"spindle.34.tuning.":resonance33?"spindle.33.tuning.":actor32?"spindle.32.tuning.":purity?"spindle.31.tuning.":wave30?"spindle.30.tuning.":"spindle.29.tuning.")+$("voice").value+"."+$("lead").value+"."+$("purpose29").value:neural?"spindle.28.tuning."+$("voice").value+"."+$("lead").value:"spindle.27.tuning."+$("voice").value;
     function preferences(){
       if(benchmark)return;
       try{
@@ -145,6 +171,14 @@
       $("prefer").disabled=locked||!choices()||!state()?.heard;
       $("scorecard").disabled=locked||!revealed;
       $("judge").hidden=chosen<0;
+      if(clarity35){
+        const t=state();
+        $("dictation35").hidden=!t?.prompt;
+        $("heard35").value=t?.draft||"";
+        $("heard35").disabled=$("lock35").disabled=locked||!t?.heard||!!t?.attempt;
+        $("answer35").textContent=!t?.prompt?"":revealed?t.prompt+" · "+t.attempt.errors+" word errors / "+t.attempt.words:
+          t.attempt?"Answer recorded. Finish the other takes before revealing.":"Listen in full, then submit. Leave blank if you could not understand anything.";
+      }
       if(!benchmark){
         const saved=preferences();
         $("applyPref").disabled=$("forget").disabled=locked||!saved;
@@ -169,6 +203,8 @@
     function setDirection(d){
       if(benchmark)return;
       const config=engine.direction(d);
+      if(clarity35)$("reconstruction35").value=config.reconstruction;
+      if(phrasing34)$("director34").value=config.director;
       if(wave30)$("synthesis").value=config.mode;
       if(purity)$("treatment").value=config.treatment;
       if(actor32)for(const k of ["intent","relationship","delivery"])$(k+"32").value=config[k];
@@ -179,7 +215,7 @@
     function direction(){
       const effects={};
       for(const k of Object.keys(engine.gestures))effects[k]=[0,1].map(i=>Number($("e-"+k+i).value));
-      return engine.direction({lead:$("lead").value,shade:$("shade").value,blend:+$("blend").value,region:$("region").value,effects,...(actor32?{intent:$("intent32").value,relationship:$("relationship32").value,delivery:$("delivery32").value}:{}),...(purity?{treatment:$("treatment").value}:{}),...(wave30?{mode:$("synthesis").value}:{})});
+      return engine.direction({...(clarity35?{reconstruction:$("reconstruction35").value}:{}),...(phrasing34?{director:$("director34").value}:{}),lead:$("lead").value,shade:$("shade").value,blend:+$("blend").value,region:$("region").value,effects,...(actor32?{intent:$("intent32").value,relationship:$("relationship32").value,delivery:$("delivery32").value}:{}),...(purity?{treatment:$("treatment").value}:{}),...(wave30?{mode:$("synthesis").value}:{})});
     }
     function selectVoice(){
       if(benchmark)return;
@@ -201,13 +237,18 @@
         try{
           if(file.size>4500||!file.name.toLowerCase().endsWith(".json"))throw Error();
           const data=JSON.parse(await file.text());if(id!==job)return;
-          design=data.format==="Spindle numerical design 3.3"?SpindleResonance33.design(data):data.format==="Spindle numerical design 3.2"?SpindleActor32.design(data):data.format==="Spindle numerical design 3.1"?SpindlePurity.design(data):data.format==="Spindle numerical design 3.0"?SpindleWaveform.design(data):data.format==="Spindle numerical design 2.9"?SpindleVoice29.design(data):data.format==="Spindle numerical design 2.8"?SpindleNeural.design(data):engine.design(data);profileError=false;$("loaded").textContent="Numerical design ready.";
+          design=data.format==="Spindle numerical design 3.5"?SpindleClarity35.design(data):data.format==="Spindle numerical design 3.4"?SpindlePhrasing34.design(data):data.format==="Spindle numerical design 3.3"?SpindleResonance33.design(data):data.format==="Spindle numerical design 3.2"?SpindleActor32.design(data):data.format==="Spindle numerical design 3.1"?SpindlePurity.design(data):data.format==="Spindle numerical design 3.0"?SpindleWaveform.design(data):data.format==="Spindle numerical design 2.9"?SpindleVoice29.design(data):data.format==="Spindle numerical design 2.8"?SpindleNeural.design(data):engine.design(data);profileError=false;$("loaded").textContent="Numerical design ready.";
         }catch{if(id===job)$("loaded").textContent="Invalid design. Choose a saved numerical preset or reload to clear.";}
         sync();
       };
     }else{
       $("localOptions").hidden=$("memory").hidden=false;
-      $("session").onchange=clear;
+      $("session").onchange=()=>{
+        clear();
+        if(clarity35)$("labIntro").textContent=mode()==="words35"?
+          "Each treatment reads a different built-in phrase. Type only what you heard. Your answers stay in this tab and are cleared on submission. Only counts enter the scorecard.":
+          "Use the approved passage above, up to 600 characters. Rate each take before revealing its treatment.";
+      };
       if(actor32)for(const k of ["intent","relationship","delivery"])$(k+"32").onchange=()=>editor.invalidate();
       $("remember").onchange=()=>{if($("remember").checked&&preferences())msg("Saved settings available. Choose Apply preferences to use them.");};
       $("lead").add(new Option("Auto","Auto"));
@@ -244,23 +285,37 @@
       select.onchange=()=>{
         if(!state())return;
         state().scores[label]=select.value?+select.value:null;
-        if(latest&&revealed&&["neural","pair30","trio30","trial32","trial33"].includes(mode()))msg("Scores were edited after reveal. Start another round to rate blind.");
+        if(latest&&revealed&&["neural","pair30","trio30","trial32","trial33","trial34","trial35","words35"].includes(mode()))msg("Scores were edited after reveal. Start another round to rate blind.");
       };
       field.append(select);$("ratings").append(field);
     }
     function candidates(s){
+      if(clarity35&&["trial35","words35"].includes(mode())){
+        if(!engine.resonant(s.direction.treatment))throw Error("Choose a Resonance base for a clarity comparison.");
+        const prompts=shuffled(["Pack the red case.","Keep the blue key.","Take the soft shoes.","Push the green gate.",
+          "Find the small bell.","Open the cold room.","Watch the gold ship.","Move the black lamp.",
+          "Turn the white page.","Touch the brown coat.","Pull the bright stone.","Close the warm shop."]);
+        return engine.reconstructions.map((name,i)=>({...s,name,prompt:mode()==="words35"?prompts[i]:null,
+          direction:{...s.direction,reconstruction:name}}));
+      }
+      if(clarity35&&mode()==="trial34")s={...s,direction:{...s.direction,reconstruction:"Legacy"}};
+      if(phrasing34&&mode()==="trial34"){
+        if(!engine.resonant(s.direction.treatment)||s.direction.director==="Off")throw Error("Choose a Resonance treatment and Auto or Manual.");
+        if(s.rules.includes("#"))throw Error("Remove numbered rules for a comparison with 3.3. Global rules work in both.");
+        return [{...s,name:"Natural phrasing 3.4"},{...s,name:"Resonance 3.3",direction:{...s.direction,director:"Off"}}];
+      }
       if(resonance33&&mode()==="trial33"){
         if(!s.direction.mode.startsWith("Neural"))throw Error("Choose Neural or Neural Master to compare five versions.");
         return ["Studio Clean","Neural Studio",...SpindleHarmonics.treatments].map(treatment=>
-          ({...s,name:treatment,direction:{...s.direction,treatment}}));
+          ({...s,name:treatment,direction:{...s.direction,treatment,...(phrasing34?{director:"Off"}:{}),...(clarity35?{reconstruction:"Legacy"}:{})}}));
       }
       if(actor32&&mode()==="trial32"){
         if(!s.direction.mode.startsWith("Neural"))throw Error("Choose Neural or Neural Master to compare all four versions.");
         return ["Original","Studio Clean","Neural Natural","Neural Studio"].map(treatment=>
-          ({...s,name:treatment,direction:{...s.direction,treatment}}));
+          ({...s,name:treatment,direction:{...s.direction,treatment,...(phrasing34?{director:"Off"}:{}),...(clarity35?{reconstruction:"Legacy"}:{})}}));
       }
       if(purity&&mode()==="treatments31")return SpindlePurity.treatments.map(treatment=>
-        ({...s,name:treatment,direction:{...s.direction,treatment}}));
+        ({...s,name:treatment,direction:{...s.direction,treatment,...(phrasing34?{director:"Off"}:{}),...(clarity35?{reconstruction:"Legacy"}:{})}}));
       if(wave30&&["pair30","trio30"].includes(mode())){
         const variants=["Natural","Neural"];
         if(mode()==="trio30")variants.push("Neural Master");
@@ -272,7 +327,13 @@
         if(wave30&&!s.direction.mode.startsWith("Neural"))throw Error("Choose Neural or Neural Master to tune the waveform.");
         if(resonance33&&!engine.resonant(s.direction.treatment))throw Error("Choose a Resonance treatment before tuning.");
         if(actor32&&!engine.advanced(s.direction.treatment))throw Error("Choose Neural Natural or Neural Studio for advanced tuning.");
-        const axes=resonance33?[
+        if(phrasing34&&s.direction.director==="Off")throw Error("Enable the performance director before tuning.");
+        const axes=phrasing34?[
+          {focus34:1,subtext34:.9,continuity34:.7,restraint34:-.75},
+          {connected34:1,reduce34:.72,link34:.91,elastic34:.62},
+          {close34:1,fragile34:.66,breath34:.73,improv34:.51},
+          {suspense34:1,pause34:.82,hesitate34:.69,rhythm34:.8}
+        ]:resonance33?[
           {feeling33:1,travel33:.76,anchor33:-.65,detail33:.8},
           {smooth33:1,aperture33:.71,link33:.79,phase33:.72},
           {warmth33:1,balance33:-.75,decay33:.67,overtone33:-.8},
@@ -306,7 +367,7 @@
         return [0,-1,1].map(sign=>{
           const values={...s.values};
           for(const [k,n] of Object.entries(axes[axis]))values[k]=clamp(values[k]+sign*scale*n);
-          const descriptions=neural?[["Subdued","Expressive"],["Crisp","Fluid"],["Brighter","Warmer"],["Direct","Relaxed"]]:[["Restrained","Animated"],["Precise","Connected"],["Clear","Intimate"],["Measured","Dramatic"]];
+          const descriptions=phrasing34?[["Subdued","Expressive"],["Distinct","Connected"],["Projected","Intimate"],["Direct","Dramatic"]]:neural?[["Subdued","Expressive"],["Crisp","Fluid"],["Brighter","Warmer"],["Direct","Relaxed"]]:[["Restrained","Animated"],["Precise","Connected"],["Clear","Intimate"],["Measured","Dramatic"]];
           return {voice:s.voice,name:sign?descriptions[axis][sign>0?1:0]:"Current design",values,direction:s.direction};
         });
       }
@@ -362,7 +423,7 @@
     function diagnostics(r){
       const m=r.metrics;
       const lengths=r.plan.filter(e=>e.p==="_"&&!e.kind&&e.ms>=80).map(e=>Math.round(e.ms));
-      return {...(resonance33?{monitor33:m.monitor33}:{}),...(actor32?{monitor32:m.monitor32}:{}),...(purity?{acoustic:m.acoustic}:{}),...(wave30?{backend:m.backend,passes:m.passes,identityShiftSt:m.identityShiftSt,signalChangePct:m.signalChangePct}:{}),...(latest?{vowelJoinDb:m.vowelJoinDb,pitchJoinSemitones:m.pitchJoinSemitones,
+      return {...(m.clarity35?{clarity35:m.clarity35}:{}),...(resonance33?{monitor33:m.monitor33}:{}),...(actor32?{monitor32:m.monitor32}:{}),...(purity?{acoustic:m.acoustic}:{}),...(wave30?{backend:m.backend,passes:m.passes,identityShiftSt:m.identityShiftSt,signalChangePct:m.signalChangePct}:{}),...(latest?{vowelJoinDb:m.vowelJoinDb,pitchJoinSemitones:m.pitchJoinSemitones,
           smoothnessRms:m.smoothnessRms,rhythmSpread:m.rhythmSpread,spectralBalanceDb:m.spectralBalanceDb,
           moodChanges:m.moodChanges,midWordBreaths:m.midWordBreaths}:{}),seconds:m.seconds,wpm:m.wpm,clipped:m.clipped,jumps:m.jumps,activity:m.activity,
         hardJoins:m.hardJoins,edgeRatio:m.edgeRatio,evenTiming:m.evenTiming,guessed:m.guessed,plannedHz:m.plannedHz,breaths:m.breaths,pausesMs:lengths};
@@ -388,13 +449,13 @@
             if(job!==id||!valid())return;
             pcm=await bridge.speak(s.text,row.stock,1);
           }else{
-            const synth=(resonance33&&!row.old)||row.format==="Spindle numerical design 3.3"?SpindleResonance33:(actor32&&!row.old)||row.format==="Spindle numerical design 3.2"?SpindleActor32:(purity&&!row.old)||row.format==="Spindle numerical design 3.1"?SpindlePurity:wave30&&!row.old||row.format==="Spindle numerical design 3.0"?SpindleWaveform:row.classic?SpindleSpeech:row.natural?SpindleNatural:row.old?SpindleNeural:latest||row.format==="Spindle numerical design 2.9"?SpindleVoice29:row.epochs?SpindleNeural:engine;
+            const synth=(clarity35&&!row.old)||row.format==="Spindle numerical design 3.5"?SpindleClarity35:(phrasing34&&!row.old)||row.format==="Spindle numerical design 3.4"?SpindlePhrasing34:(resonance33&&!row.old)||row.format==="Spindle numerical design 3.3"?SpindleResonance33:(actor32&&!row.old)||row.format==="Spindle numerical design 3.2"?SpindleActor32:(purity&&!row.old)||row.format==="Spindle numerical design 3.1"?SpindlePurity:wave30&&!row.old||row.format==="Spindle numerical design 3.0"?SpindleWaveform:row.classic?SpindleSpeech:row.natural?SpindleNatural:row.old?SpindleNeural:latest||row.format==="Spindle numerical design 2.9"?SpindleVoice29:row.epochs?SpindleNeural:engine;
             const run=wave30&&synth===engine&&$("gpu30").checked?synth.renderGPU:synth.render;
-            const r=await run(s.text,row.voice,row.values,s.rules,s.speed,row.direction,row.epochs);
+            const r=await run(row.prompt||s.text,row.voice,row.values,row.prompt?"":s.rules,s.speed,row.direction,row.epochs);
             pcm=r.pcm;metrics=diagnostics(r);
           }
           if(job!==id||!valid())return;
-          ready.push({name:row.name,values:mode()==="tune"?row.values:undefined,pcm,metrics,scores:{},heard:false});
+          ready.push({name:row.name,prompt:row.prompt,values:mode()==="tune"?row.values:undefined,pcm,metrics,scores:{},heard:false});
         }
         if(latest)matchLevels(ready);
         samples=shuffled(ready);
@@ -438,7 +499,22 @@
           m.monitor33?(m.monitor33.periodicity!=null?"Measured periodicity "+m.monitor33.periodicity:""):m.monitor32?.vowelPeriodicity!=null?"Vowel periodicity "+m.monitor32.vowelPeriodicity:"",m.acoustic?m.acoustic.after.flags+" listening cues":"",m.rhythmSpread!=null?m.rhythmSpread+"% timing spread":"",
           m.moodChanges!=null?m.moodChanges+" mood changes":""].filter(Boolean).join(" · "):"Licensed · playback only"));
       }
+      if(clarity35&&["trial35","words35"].includes(mode())){
+        if(mode()==="words35"){
+          for(const [i,t] of samples.entries())$("listen").children[i].append(el("em",t.prompt+" · "+t.attempt.wer+"% word error rate"));
+          msg("Word errors include missed, substituted and extra words. Each treatment had a different phrase. Repeat before drawing conclusions.");
+        }else{
+          msg("Your blind clarity ratings · "+samples.map(t=>t.name+" "+(t.scores.Clarity??"unrated")).join(" · ")+". Check listening comfort and word recognition before deciding.");
+        }
+        return;
+      }
       if(wave30)SpindleLab30.record(samples,mode());
+      if(phrasing34&&mode()==="trial34"){
+        const [a,b]=["Natural phrasing 3.4","Resonance 3.3"].map(name=>samples.find(s=>s.name===name).scores);
+        const deltas=qualities.filter(k=>Number.isFinite(a[k])&&Number.isFinite(b[k])).map(k=>k+" "+(a[k]>b[k]?"+":"")+(a[k]-b[k]));
+        msg(deltas.length?"Your ratings for 3.4 minus 3.3 · "+deltas.join(" · "):"Rate both takes before revealing to compare your scores. Try a short question and answer.");
+        return;
+      }
       if(resonance33&&mode()==="trial33"){
         const rated=samples.filter(s=>Number.isFinite(s.scores.Naturalness));
         if(rated.length!==5)msg("Rate naturalness on all five takes before revealing to compare your choices. Save a scorecard or try a new passage.");
@@ -472,10 +548,10 @@
       try{
         const pin=await wave.checkRegister(SpindleRegister);
         if(job!==id||!valid())return;
-        const report={...(latest?{blindScores,purpose:+$("purpose29").value,preset:$("voice").value,epochs:engine.epochs(),direction:direction(),settings:inputs().values}:{}),version:resonance33?"3.3":actor32?"3.2":purity?"3.1":wave30?"3.0":latest?"2.9":neural?"2.8":"2.7",mode:mode(),registerSha256:pin,scale:"1–5, higher is better. Blank means unrated.",
-          results:samples.map(({name,metrics,scores},i)=>({take:letter(i),name,metrics,scores})),
+        const report={...(latest?{blindScores,purpose:+$("purpose29").value,preset:$("voice").value,epochs:engine.epochs(),direction:direction(),settings:inputs().values}:{}),version:clarity35?"3.5":phrasing34?"3.4":resonance33?"3.3":actor32?"3.2":purity?"3.1":wave30?"3.0":latest?"2.9":neural?"2.8":"2.7",mode:mode(),registerSha256:pin,scale:"1–5, higher is better. Blank means unrated.",
+          results:samples.map(({name,metrics,scores,attempt},i)=>({take:letter(i),name,metrics,scores,attempt})),
           ...(benchmark?{credits:SpindleRegister.credits}:{})};
-        wave.download(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),resonance33?"spindle-listening-33.json":actor32?"spindle-listening-32.json":purity?"spindle-listening-31.json":wave30?"spindle-listening-30.json":latest?"spindle-listening-29.json":"spindle-listening-27.json");
+        wave.download(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),clarity35?"spindle-listening-35.json":phrasing34?"spindle-listening-34.json":resonance33?"spindle-listening-33.json":actor32?"spindle-listening-32.json":purity?"spindle-listening-31.json":wave30?"spindle-listening-30.json":latest?"spindle-listening-29.json":"spindle-listening-27.json");
       }catch(e){msg(e.message);}
     };
     window.addEventListener("pagehide",()=>{clear();ctx?.close();ctx=null;});

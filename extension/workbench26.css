@@ -21,6 +21,8 @@ button:disabled{opacity:.5;cursor:default}.link{background:none;border:none;padd
 :focus-visible{outline:3px solid #ce7626;outline-offset:2px}
 textarea{margin:0;resize:vertical;font:19px/1.4 Georgia}#rules{font:14px/1.5 monospace}
 #phones,#codes,pre,#digest,#bundle{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 Consolas,monospace;max-height:240px;overflow:auto}
+#phones button{max-width:100%;margin:2px;padding:5px 8px;font:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#phones button:focus-visible{outline:2px solid var(--teal)}
 #phones span{display:inline-block;border-radius:5px;background:#e0f0e5;margin:2px;padding:4px 7px}#phones .guess{background:#fbead7;color:#793f21}
 #digest{margin-top:12px;color:#537169}#bundle{color:#345d52}
 .bar{justify-content:space-between}.bar label{margin:0}.bar{margin-top:8px}

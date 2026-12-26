@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src blob: data:; base-uri 'none'; form-action 'none'">
+<title>Neural Voice Library · Story Spindle 4.1</title>
+<link rel="stylesheet" href="voice40.css">
+<script defer src="weights34.js"></script><script defer src="director34.js"></script>
+<script defer src="voice40.js"></script></head>
+<body>
+<header><div><b>Story Spindle</b><span>Voice Designer &nbsp; / &nbsp; 4.1</span><strong>LOCAL AUDIO</strong></div></header>
+<main>
+<nav><a href="designer.html">Voice Designer</a><a href="voice35.html">Independent 3.5</a><a href="licensed.html">Kokoro</a><a href="#register">Commercial rights ↓</a></nav>
+<div class="row"><h1>Neural Voice Library</h1><a id="export" href="export28.html?library=40">Cast &amp; chapter export ↗</a></div>
+<p class="intro">British and US English · Offline synthesis · 22,050 Hz. Audition privately and check commercial permissions before casting.</p>
+<div class="grid">
+<section>
+<h2>Choose a voice</h2>
+<label for="british" class="picker">Voice library</label>
+<select id="british"><option value="">United States · Joe and Mike</option></select>
+<p id="state41" role="status"></p>
+<div class="pair" id="voices">
+<label><input type="radio" name="voice" value="joe" checked><b>Joe</b><small id="joe">Checking files…</small></label>
+<label><input type="radio" name="voice" value="mike"><b>Mike</b><small id="mike">Checking files…</small></label>
+</div>
+<div class="row"><label for="passage">Audition text</label><button class="link" id="sample">New example</button></div>
+<textarea id="passage" rows="4" maxlength="320" spellcheck="false" autocomplete="off">At the end of the lane, a small blue door opened. Who left the light on?</textarea>
+<div class="pair">
+<label>Delivery<select id="mode"><option>Original</option><option>Paced</option><option value="Auto">Auto director</option>
+<optgroup label="Manual performance"><option>Joy</option><option>Relief</option><option>Whisper</option><option>Sadness</option><option>Anger</option><option>Fear</option><option>Question</option><option>Affection</option><option>Suspicion</option></optgroup></select></label>
+<label>Speed<select id="rate" disabled></select></label>
+</div>
+<p id="effect"></p>
+<label class="confirm"><input id="approve" type="checkbox"><span>I have rights to this original, unprotected text. Private local listening only. No personal data, cloning, training, impersonation or publication.</span></label>
+<div class="buttons"><button class="primary" id="audition" disabled>Listen to Joe</button><button id="stop" disabled>Stop</button><button id="save" hidden>Use in Google Docs</button></div>
+<audio id="player" controls controlslist="nodownload" hidden></audio>
+<p id="status" role="status">Checking local models…</p>
+</section>
+<section><h2>Blind listening test</h2>
+<p>Compare the selected voice and a second original voice on the same passage in random order. Keep the volume steady and rate each voice before revealing the names.</p>
+<label>Compare with<select id="opponent"><option value="mike">Mike</option></select></label>
+<button id="compare" disabled>Prepare two takes</button>
+<div id="takes"></div>
+<div class="buttons"><button id="reveal" hidden disabled>Reveal voices</button><button class="link" id="clear" hidden>Discard</button></div>
+<p id="result" role="status"></p>
+<hr>
+<h3>Private auditions</h3>
+<p>Commercial narration and publication need separate evidence for every speaker. For material requiring zero third-party speech data, choose <a href="voice35.html">Independent</a>.</p>
+<p>Scores and text stay in this tab. Saving to Reader stores the selected voice, delivery and speed only.</p>
+</section>
+</div>
+<section id="register">
+<div class="row"><h2>Commercial Rights Manager</h2><button id="check">Refresh checks</button></div>
+<p>File verification checks the installed version. An authorised reviewer must check the actual agreements. The browser cannot issue permissions.</p>
+<label>Review a voice<select id="review41"></select></label>
+<div id="grants41"></div><p id="reviewStatus"></p>
+<details><summary>Manage evidence and suspensions</summary>
+<p>Open <b>Manage Voice Rights.cmd</b> from the local installation. Select the voice and review the redacted licence, performer consent and source documents. Record the permitted uses and end date, or suspend a voice. Refresh here after changes.</p>
+<p>ReadSpeaker voices require an offline SDK, a local bridge and a voice-specific agreement. No online fallback is used.</p></details>
+</section>
+<details><summary>Local neural training studio</summary>
+<p>Commissioned British voices only. Open <b>Manage Voice Rights.cmd</b>, select a commissioned voice and document its training rights. Use the live microphone session with a physically present, consenting performer. Use original scripts only. No file imports, internet recordings, stock voices or pretrained voice checkpoints.</p>
+<p id="projects41"></p></details>
+<details><summary>Source register &amp; file verification</summary><p id="sources"></p>
+<pre id="proof"></pre></details>
+</main></body></html>

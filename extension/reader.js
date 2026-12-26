@@ -5,8 +5,10 @@
 
   function passages(text) {
     const result = [];
+    result.sceneBreaks=new Set();
     const sentences = new Intl.Segmenter("en-GB", { granularity: "sentence" });
     for (const line of text.split(/\r?\n/)) {
+      if(!line.trim())result.sceneBreaks.add(result.length);
       for (const { segment } of sentences.segment(line)) {
         let s = segment.trim();
         while (s.length > 300) {
@@ -65,17 +67,20 @@
       select { display:block;width:100%;margin-top:5px;border:1px solid #cddbd3;border-radius:9px;padding:8px;background:#fff;font-size:14px;font-weight:500;color:#163d3a }
       footer { padding:12px 20px;background:#ecf3ec;font-size:12px;gap:8px }
       footer::before { content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#277460 }
-      footer.error { background:#fce9e2;color:#862e0e }
-      footer.error::before { background:#b44c24 }
+      #status { flex:1;min-width:0;overflow-wrap:anywhere }
+      #readerVersion { color:#486660;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;align-self:flex-end }
+      footer:has(.error) { background:#fce9e2;color:#862e0e }
+      footer:has(.error)::before { background:#b44c24 }
       #guide { margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:8px }
       #guide button { width:auto;height:auto;padding:6px 9px;color:#106959;
         font-size:13px;font-weight:600;border-radius:7px }
       #guide #refresh { background:#ecf3ec }
       #guide #refresh:hover { background:#dcebe1 }
       #guide #help { margin-left:auto }
-      #modes { display:flex;gap:4px;background:#edf2eb;padding:4px;border-radius:10px;margin-bottom:16px }
+      #modes { display:flex;flex-wrap:wrap;gap:4px;background:#edf2eb;padding:4px;border-radius:10px;margin-bottom:16px }
       #modes button { font:600 12px "Segoe UI",sans-serif;flex:1;width:auto;height:31px;border-radius:7px }
       #modes button[aria-pressed=true] { background:#15665d;color:white }
+      #modes #library40 {flex-basis:100%}
       #modes button:disabled {cursor:default}
       #export28{font:600 14px "Segoe UI",sans-serif;border:1px solid #a2c5b9;color:#135847;background:#edf6ef;border-radius:9px;width:100%;margin-top:6px}
       #export28:hover{background:#dbecdf}
@@ -92,7 +97,7 @@
         <button id="close" title="Close and clear" aria-label="Close and clear"></button>
       </header>
       <section>
-        <div id="modes"><button aria-pressed="true" id="standard">Standard</button><button aria-pressed="false" id="strict26">Strict</button><button id="story">Storyteller</button><button id="cast">Full Cast</button></div>
+        <div id="modes"><button aria-pressed="true" id="standard">Standard</button><button aria-pressed="false" id="strict26">Strict</button><button id="story">Storyteller</button><button id="cast">Full Cast</button><button aria-pressed="false" id="library40">Neural Library · UK &amp; US</button></div>
         <div class="meta"><span id="kind"></span><span id="count"></span></div>
         <div id="quote"></div>
         <progress id="progress" aria-label="Reading progress"></progress>
@@ -108,9 +113,11 @@
             <option value="bm_george">George</option><option value="bm_lewis">Lewis</option></optgroup>
           </select></label>
           <label id="original26" hidden>Independent voice<select id="preset26"></select></label>
+          <label hidden id="stock40">Library voice<select id="voice40"><option value="joe">Joe</option><option value="mike">Mike</option></select></label>
           <label>Speed<select id="speed"></select></label>
         </div>
-        <label id="confirm26" hidden><input id="permit26" type="checkbox"> I have rights to this text and it contains no protected or private material.</label>
+        <label hidden id="options40">Delivery<select id="mode40"><option>Original</option><option>Paced</option><option value="Auto">Auto director</option><optgroup label="Manual performance"><option>Joy</option><option>Relief</option><option>Whisper</option><option>Sadness</option><option>Anger</option><option>Fear</option><option>Question</option><option>Affection</option><option>Suspicion</option></optgroup></select></label>
+        <label id="confirm26" hidden><input id="permit26" type="checkbox"> <span id="terms26">I have rights to this text and it contains no protected or private material.</span></label>
         <button id="design26">Kokoro credits and source details ↗</button>
         <button id="export28">Export audio · MP3 or WAV</button>
         <div id="guide">
@@ -119,8 +126,11 @@
           <button id="help">Help</button>
         </div>
       </section>
-      <footer id="status" role="status"></footer>
+      <footer><span id="status" role="status"></span><small id="readerVersion"></small></footer>
     </article>`;
+  const release=chrome.runtime.getManifest().version;
+  $("readerVersion").textContent="v"+release.replace(/^(\d+\.\d+)\.0$/, "$1");
+  $("readerVersion").title="Story Spindle Reader "+release;
   for (const name of ["back", "next", "stop", "close"]) $(name).innerHTML = icon(name);
   for (let n = 7; n <= 15; n++) $("speed").add(new Option((n/10).toFixed(1) + "×", n/10));
   $("speed").value = "1";
@@ -136,11 +146,15 @@
     draw();
     chrome.runtime.sendMessage({type:"studio", cast:id === "cast"});
   };
-  let isolated=false,design=null,loaded26=false;
+  let stock40=false,isolated=false,design=null,loaded26=false;
   const synth=globalThis.SpindleSpeech;
   const natural=globalThis.SpindleNatural,neural=globalThis.SpindleNeural;
   const voice29=globalThis.SpindleVoice29;
   if(neural)for(const name of neural.names)$("preset26").add(new Option(name+" · Neural 2.8","net-"+name));
+  if(globalThis.SpindleClarity35)SpindleClarity35.reconstructions.forEach((r,i)=>{
+    $("preset26").add(new Option("Rowan · "+r+" 3.5","c35-"+i));
+  });
+  if(globalThis.SpindlePhrasing34)$("preset26").add(new Option("Rowan · Natural phrasing 3.4","p34-Rowan"));
   if(globalThis.SpindleResonance33)SpindleHarmonics.treatments.forEach((t,i)=>{
     $("preset26").add(new Option("Rowan · "+t+" 3.3","r33-"+i));
   });
@@ -156,20 +170,41 @@
   if(voice29)for(const name of voice29.names)$("preset26").add(new Option(name+" · Natural 2.9","v29-"+name));
   if(natural)for(const name of natural.names)$("preset26").add(new Option(name+" · 2.7","new-"+name));
   if(synth)for(const name of synth.names)$("preset26").add(new Option(name+" · Classic",name));
-  function setStrict(on,persist=true){
-    reset(true);isolated=on;
+  let loaded41=false,preferred41="";
+  async function choices41(){
+    if(loaded41)return;
+    loaded41=true;
+    const list=$("voice40");
+    if(preferred41&&!["joe","mike"].includes(preferred41)){
+      list.add(new Option("Checking saved voice…",preferred41));list.value=preferred41;
+    }
+    const rows=await chrome.runtime.sendMessage({type:"voices41"}).catch(()=>[]);
+    const selected=list.value;
+    list.length=2;
+    for(const [id,label] of rows||[])list.add(new Option(label,id));
+    if(![...list.options].some(o=>o.value===selected))list.add(new Option("Unavailable · check rights",selected));
+    list.value=selected;draw();
+  }
+  function setStrict(on,persist=true,library=false){
+    reset(true);isolated=on;stock40=library;
+    if(library)choices41();
+    $("library40").setAttribute("aria-pressed",String(library));
+    $("stock40").hidden=$("options40").hidden=!library;
+    $("terms26").textContent=library?"I have rights to this original, unprotected text. Private local use only. No personal data, impersonation, cloning or publication.":"I have rights to this text and it contains no protected or private material.";
     $("permit26").checked=false;
-    $("standard").setAttribute("aria-pressed",String(!on));
+    $("standard").setAttribute("aria-pressed",String(!on&&!library));
     $("strict26").setAttribute("aria-pressed",String(on));
     $("story").disabled=$("cast").disabled=on;
-    $("stock26").hidden=on;$("original26").hidden=$("confirm26").hidden=!on;
-    $("design26").textContent=on?"Voice Designer 3.3 & laboratory ↗":"Kokoro credits and source details ↗";
-    if(persist)chrome.storage.local.set({reading26:on});
+    $("stock26").hidden=on||library;$("original26").hidden=!on;$("confirm26").hidden=!on&&!library;
+    $("design26").textContent=library?"Neural Voice Library 4.1 ↗":on?"Voice Designer 3.5 & laboratory ↗":"Kokoro credits and source details ↗";
+    if(persist)chrome.storage.local.set({reading26:on,library40:library});
     draw();
   }
   function selectedIndependent(){
     const preset=$("preset26").value;
     if(preset==="mine")return design;
+    if(/^c35-[0-3]$/.test(preset))return {name:"Rowan",engine:"3.5",values:{},direction:{mode:"Neural",treatment:"Natural Resonance",director:"Auto",reconstruction:SpindleClarity35.reconstructions[+preset.at(-1)]},epochs:4};
+    if(preset==="p34-Rowan")return {name:"Rowan",engine:"3.4",values:{},direction:{mode:"Neural",treatment:"Natural Resonance",director:"Auto"},epochs:4};
     if(/^r33-[0-2]$/.test(preset))return {name:"Rowan",engine:"3.3",values:{},direction:{mode:"Neural",treatment:SpindleHarmonics.treatments[+preset.at(-1)]},epochs:4};
     if(/^[ns]32-Rowan$/.test(preset))return {name:"Rowan",engine:"3.2",values:{},direction:{mode:"Neural",treatment:preset[0]==="n"?"Neural Natural":"Neural Studio"},epochs:4};
     if(/^[vs]31-/.test(preset))return {name:preset.slice(4),engine:"3.1",values:{},direction:{mode:"Neural",treatment:preset[0]==="v"?"Clean":"Studio Clean"},epochs:4};
@@ -184,15 +219,20 @@
     chrome.runtime.sendMessage({type:"export28"});
   };
   $("strict26").onclick=()=>setStrict(true);
-  $("standard").onclick=()=>{if(isolated)setStrict(false);$("toggle").focus();};
-  $("design26").onclick=()=>chrome.runtime.sendMessage({type:isolated?"independent26":"licensed26"});
+  $("library40").onclick=()=>setStrict(false,true,true);
+  $("voice40").onchange=$("mode40").onchange=()=>{
+    reset(true);$("permit26").checked=false;
+    chrome.storage.local.set({voice40:$("voice40").value,mode40:$("mode40").value});draw();
+  };
+  $("standard").onclick=()=>{if(isolated||stock40)setStrict(false);$("toggle").focus();};
+  $("design26").onclick=()=>chrome.runtime.sendMessage({type:stock40?"library40":isolated?"independent26":"licensed26"});
   $("permit26").onchange=()=>{if(!$("permit26").checked)reset(true);draw();};
   $("preset26").onchange=()=>{reset(true);draw();};
   let context, source, port, pending, error = "", version = 0;
   const ready = new Map();
   let changed = false;
-  Promise.all([chrome.storage.local.get(["voice","speed","reading26","design26"]),
-    chrome.runtime.sendMessage({type:"standardVoices"}).catch(()=>[])]).then(([{voice,speed,reading26,design26},ids]) => {
+  Promise.all([chrome.storage.local.get(["voice","speed","reading26","design26","library40","voice40","mode40"]),
+    chrome.runtime.sendMessage({type:"standardVoices"}).catch(()=>[])]).then(([{voice,speed,reading26,design26,library40,voice40,mode40},ids]) => {
     const groups=new Map();
     for(const id of ids||[]){
       if(Object.hasOwn(voices,id))continue;
@@ -208,7 +248,13 @@
     loaded26=true;
     if(design26&&synth){
       try{
-        if(design26.format==="Spindle numerical design 3.3"){
+        if(design26.format==="Spindle numerical design 3.5"){
+          const d=SpindleClarity35.design(design26);
+          design={engine:"3.5",name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
+        }else if(design26.format==="Spindle numerical design 3.4"){
+          const d=SpindlePhrasing34.design(design26);
+          design={engine:"3.4",name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
+        }else if(design26.format==="Spindle numerical design 3.3"){
           const d=SpindleResonance33.design(design26);
           design={engine:"3.3",name:d.voice,values:d.values,direction:d.direction,epochs:d.epochs};
         }else if(design26.format==="Spindle numerical design 3.2"){
@@ -233,7 +279,11 @@
         $("preset26").add(new Option("My design","mine"));$("preset26").value="mine";
       }catch{design=null;}
     }
+    preferred41=voice40||"";
+    if(["joe","mike"].includes(voice40))$("voice40").value=voice40;
+    if([...$("mode40").options].some(o=>o.value===mode40))$("mode40").value=mode40;
     if(reading26)setStrict(true,false);
+    else if(library40)setStrict(false,false,true);
     draw();
     if (changed || active) return;
     if (Object.hasOwn(voices, voice)) $("voice").value = voice;
@@ -243,9 +293,11 @@
   function draw() {
     const empty = !parts.length;
     $("export28").disabled=empty||!loaded26;
-    $("toggle").disabled = empty||!loaded26||(isolated&&!$("permit26").checked);
-    $("standard").disabled=$("strict26").disabled=!loaded26;
-    $("story").disabled=$("cast").disabled=isolated||!loaded26;
+    $("toggle").disabled = empty||!loaded26||((isolated||stock40)&&!$("permit26").checked);
+    $("standard").disabled=$("strict26").disabled=$("library40").disabled=!loaded26;
+    $("speed").disabled=stock40&&$("mode40").value==="Original";
+    $("speed").parentElement.hidden=$("speed").disabled;
+    $("story").disabled=$("cast").disabled=isolated||stock40||!loaded26;
     $("preview").hidden = !empty;
     $("progress").hidden = empty;
     const playing = active && !paused;
@@ -265,6 +317,7 @@
     }
     $("status").className = error ? "error" : "";
     $("status").textContent = error || (paused ? "Paused" : finished ? "Reading complete" :
+      stock40 ? (active?"Reading locally with ":"Private · ")+$("voice40").selectedOptions[0].text+" · "+$("mode40").value :
       isolated ? (active?"Reading independently":"Strict · Independent speech only") :
       source ? "Reading locally with " + voices[$("voice").value] :
       active ? "Preparing local speech…" : "Ready · Local Kokoro speech");
@@ -346,15 +399,22 @@
         if(isolated){
           if(!synth||!$("permit26").checked)return fail("Confirm the text source before independent reading.");
           const chosen=selectedIndependent();
-          const engine=chosen.engine==="3.3"?SpindleResonance33:chosen.engine==="3.2"?SpindleActor32:chosen.engine==="3.1"?SpindlePurity:chosen.engine==="3.0"?SpindleWaveform:chosen.engine==="2.9"?voice29:chosen.epochs?neural:chosen.direction?natural:synth;
-          const {pcm}=engine.render(parts[want],chosen.name,chosen.values,"",Number($("speed").value),chosen.direction,chosen.epochs,["3.2","3.3"].includes(chosen.engine)?scene32:undefined);
+          const engine=chosen.engine==="3.5"?SpindleClarity35:chosen.engine==="3.4"?SpindlePhrasing34:chosen.engine==="3.3"?SpindleResonance33:chosen.engine==="3.2"?SpindleActor32:chosen.engine==="3.1"?SpindlePurity:chosen.engine==="3.0"?SpindleWaveform:chosen.engine==="2.9"?voice29:chosen.epochs?neural:chosen.direction?natural:synth;
+          if(["3.4","3.5"].includes(chosen.engine)&&parts.sceneBreaks?.has(want))scene32={};
+          const {pcm}=engine.render(parts[want],chosen.name,chosen.values,"",Number($("speed").value),chosen.direction,chosen.epochs,["3.2","3.3","3.4","3.5"].includes(chosen.engine)?scene32:undefined);
           const buffer=context.createBuffer(1,pcm.length,24000);buffer.copyToChannel(pcm,0);
           ready.set(want,buffer);if(!source)return pump();
           draw();return;
         }
         if (!port) connect();
         pending = { index:want, version, blocks:[] };
-        port.postMessage({text:parts[want], voice:$("voice").value, speed:Number($("speed").value)});
+        if(stock40){
+          if(!$("permit26").checked)return fail("Confirm private use to listen.");
+          if(parts.sceneBreaks?.has(want))scene32={};
+          const cue=SpindleDirector34.cue40(parts[want],$("mode40").value,scene32);
+          port.postMessage({op:"speak40",voice:$("voice40").value,text:parts[want],approved:true,
+            privateOnly:true,cue,speed:cue==="Original"?1:Number($("speed").value)});
+        }else port.postMessage({text:parts[want], voice:$("voice").value, speed:Number($("speed").value)});
       } catch(e) { return fail(isolated?e.message:"Reload the document to reconnect the extension."); }
     }
     draw();
@@ -442,12 +502,14 @@
       try{
         if(!loaded26||!manuscript||!host.isConnected)throw Error("Open Reader again at the desired position.");
         const data=message.whole?captureDocs(true):{text:manuscript,kind:$("kind").textContent};
-        reply({...data,independent:isolated,voice:isolated?selectedIndependent():$("voice").value,speed:Number($("speed").value)});
+        if(stock40)reply({...data,independent:false,piper40:true,voice:$("voice40").value,mode:$("mode40").value,
+          speed:$("mode40").value==="Original"?1:Number($("speed").value)});
+        else reply({...data,independent:isolated,voice:isolated?selectedIndependent():$("voice").value,speed:Number($("speed").value)});
       }catch(e){reply({error:e.message});}
       return;
     }
     if (message.type === "snapshot" && sender.url?.startsWith(chrome.runtime.getURL("studio.html"))) {
-      if(!loaded26||isolated){reply({error:"Return to Standard before opening a document in the cast editor."});return;}
+      if(!loaded26||isolated||stock40){reply({error:"Return to Standard before opening a document in the cast editor."});return;}
       try {
         const data = message.whole ? captureDocs(true) : {text:manuscript,kind:$("kind").textContent};
         reply({...data, id:location.pathname.match(/\/d\/([\w-]+)/)?.[1],title:document.title.replace(/ - Google Docs$/,"")});

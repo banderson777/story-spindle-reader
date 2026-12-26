@@ -1,4 +1,4 @@
-# Story Spindle Voice Designer 3.3
+# Story Spindle Voice Designer 4.1
 
 > [!WARNING]
 > **STRICT RULE — Never clone a human voice from the internet. Only live, locally recorded human voices may be cloned.**
@@ -9,13 +9,41 @@
 >
 > A voice can identify a person. If no personal data may be processed, do not record or clone anyone. Use Independent for English speech or the isolated performance lab for synthetic syllables. This rule overrides all earlier examples and screenshots.
 
+## British Neural Voices & Commercial Rights Manager · 4.1
+
+Reload Reader **6.1.0** at `chrome://extensions` and refresh Docs. The pop-up shows **v6.1** at bottom right. Select **Neural Library · UK & US**. Choose **Original** for unmodified playback, or open **Neural Voice Library 4.1** for blind comparison, casting and permission checks. In local Studio, save work, restart the server and open **Sound studio → Neural Library**.
+
+The optional UK packages provide one Northern English male voice and 28 Southern English female speaker profiles. **Stock voices are for private listening only under the current review.** No commercial or publication approvals are included. The desktop reviewer uses **Manage Voice Rights.cmd**. Use Strict for speech without third-party voice data.
+
+[British voice setup, commissioned recording and rights checks](british-4.1.md)
+
+### US library · 4.0
+
+Joe and Mike are optional third-party US English voices for private local listening only. The model cards report CC0 speech datasets. Individual releases and complete prompt rights remain unverified. Do not publish, redistribute, impersonate, clone, train on or commercially exploit these voices or their output. Keep Strict mode for work that excludes third-party speech.
+
+[Installation, listening tests, source audit and exports](neural-library-4.0.md)
+
+## Acoustic Reconstruction & Speech Clarity · 3.5
+
+[Open Voice Designer 3.5](../extension/voice35.html) · [Naturalness Laboratory 4.0](../extension/voice35.html#lab) · [Listening guide and source details](clarity-3.5.md)
+
+Rowan remains available for compatibility. Development of that voice is paused following intelligibility problems. Try the original example, confirm the text rights and audition it. Use **Hidden phrases · transcription** to check what you can understand without seeing the words. All 12 presets and 132 controls remain available. The voice is still synthetic.
+
+Reload **Reader 6.1.0** at `chrome://extensions` and refresh open Docs tabs. In Strict mode choose **Rowan · Crystal Clear 3.5** or save the exact designer settings with **Use in Google Docs** and select **My design**. Restart local Studio after saving work. Previous numerical designs load as **Legacy** until you choose a Resonance base and a new treatment. No stock voice or recording is used in this engine.
+
+## Context-Aware Speech & Natural Phrasing · 3.4
+
+[Open Voice Designer 3.4](../extension/voice34.html) · [Compare 3.4 and 3.3](../extension/voice34.html#lab) · [Listening guide and provenance](phrasing-3.4.md)
+
+Reload **Reader 6.1.0**, refresh Docs and restart local Studio after saving your work. Choose **Rowan → Neural Master → Studio Resonance → Auto**. Try the original question and answer. Open the pronunciation editor to change a single occurrence. The 16 new controls bring the total to 132. Older designs load with the director off. Choose Auto to enable the new layer.
+
 ## Natural Resonance & Harmonic Refinement · 3.3
 
 [Open Voice Designer 3.3](../extension/voice33.html) · [Five-way listening trial](../extension/voice33.html#lab) · [Listening guide, evaluation and source register](resonance-3.3.md)
 
 Start with **Rowan → Neural Master → Studio Resonance**. Compare it with Studio Clean, Neural Studio, Smooth Resonance and Natural Resonance. The designer adds 16 harmonic controls for a total of 116, measured vowel pitch and per-voice calibration. The compact neural models were trained locally on original synthetic exercises. Human recordings, licensed benchmarks and manuscripts are excluded.
 
-Reload Reader **5.3.0**, refresh Docs tabs and restart the local Studio server after saving your work. **Use in Google Docs** stores the current numerical design in this Chrome profile. For a direct high-rate file choose **Save 48 kHz WAV** after reviewing a Studio Resonance take.
+Reload Reader **6.1.0**, refresh Docs tabs and restart the local Studio server after saving your work. **Use in Google Docs** stores the current numerical design in this Chrome profile. For a direct high-rate file choose **Save 48 kHz WAV** after reviewing a Studio Resonance take.
 
 ## Independent Neural Voice Synthesis · 3.2
 
@@ -23,7 +51,7 @@ Reload Reader **5.3.0**, refresh Docs tabs and restart the local Studio server a
 
 Start with **Rowan → Neural Master → Neural Studio**. The new 48 kHz voice source, learned phrasing and 16 advanced controls are experimental. Compare Original, Studio Clean, Neural Natural and Neural Studio before choosing a default. Studio Clean remains available. Use **Save 48 kHz WAV** on a reviewed Neural Studio take for direct high-rate output.
 
-Reload Reader **5.3.0**, refresh open Docs tabs and restart the local Studio server after saving any work. Use **Use in Google Docs** to save an independent design to your Chrome profile. Training uses only original procedural exercises. The separate licensed voices are excluded.
+Reload Reader **6.1.0**, refresh open Docs tabs and restart the local Studio server after saving any work. Use **Use in Google Docs** to save an independent design to your Chrome profile. Training uses only original procedural exercises. The separate licensed voices are excluded.
 
 ## Voice Purity & Acoustic Restoration · 3.1
 

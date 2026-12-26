@@ -6,9 +6,15 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     chrome.tabs.create({url:chrome.runtime.getURL("export28.html?source="+sender.tab.id)});
     return;
   }
-  if(sender.tab&&["independent26","licensed26"].includes(message.type)){
-    chrome.tabs.create({url:chrome.runtime.getURL(message.type==="independent26"?"voice33.html":"licensed.html")});
+  if(sender.tab&&["independent26","licensed26","library40"].includes(message.type)){
+    chrome.tabs.create({url:chrome.runtime.getURL(message.type==="library40"?"voice40.html":message.type==="independent26"?"voice35.html":"licensed.html")});
     return;
+  }
+  if(message.type==="voices41"&&sender.tab&&sender.frameId===0){
+    chrome.runtime.sendNativeMessage("com.storyspindle.reader",{op:"catalogue41"}).then(data=>{
+      reply(Object.entries(data.voices).filter(([,v])=>v.ready).map(([id,v])=>[id,v.name]));
+    }).catch(()=>reply([]));
+    return true;
   }
   if (message.type === "standardVoices" && sender.tab) {
     fetch(chrome.runtime.getURL("voice-data.json")).then(r=>r.json()).then(data=>reply(data.standard)).catch(()=>reply([]));

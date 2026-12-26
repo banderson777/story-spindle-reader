@@ -8,12 +8,15 @@
 <script src="english26.js" defer></script><script src="speech26.js" defer></script>
 <script src="speech27.js" defer></script><script src="neural28.js" defer></script><script src="engine29.js" defer></script><script defer src="purity31.js"></script><script defer src="waveform30.js"></script>
 <script defer src="context32.js"></script><script defer src="weights32.js"></script><script defer src="weights33.js"></script>
-<script defer src="resonance33.js"></script><script defer src="actor32.js"></script>
+<script defer src="resonance33.js"></script><script defer src="weights34.js"></script><script defer src="director34.js"></script>
+<script defer src="weights35.js"></script><script defer src="monitor35.js"></script><script defer src="clarity35.js"></script>
+<script defer src="actor32.js"></script>
 <script type="module" src="export28.js"></script>
-<body><header><div><b>Story Spindle</b><span>Reader &nbsp; / &nbsp; 5.3</span><strong>LOCAL AUDIO EXPORT</strong></div></header>
-<main class="export28"><div class="bar"><h1>Export audio</h1><a href="voice33.html" target="_blank" rel="noopener">Voice Designer ↗</a></div>
+<body><header><div><b>Story Spindle</b><span>Reader &nbsp; / &nbsp; 6.1</span><strong>LOCAL AUDIO EXPORT</strong></div></header>
+<main class="export28"><div class="bar"><h1>Export audio</h1><a href="voice40.html" target="_blank" rel="noopener">Voice Designer ↗</a></div>
 <p class="intro" id="summary">Reading the current Reader selection…</p>
-<section id="manuscript" hidden><label for="input28">Original English script</label>
+<section id="manuscript" hidden>
+<label>Voice source<select id="bank40"><option value="independent">Independent · Strict</option><option value="piper40">British &amp; US neural library</option></select></label><label for="input28">Original English script</label>
 <textarea id="input28" rows="5" spellcheck="false" placeholder="Type or paste a passage. Use a new line for each speaker, such as Fern: Are you there?"></textarea>
 <button id="use28">Load text</button></section>
 <section><small>01 &nbsp; Passage</small>
@@ -30,7 +33,8 @@
 </div>
 <p id="length"></p>
 </section>
-<section><small>02 &nbsp; Voices</small><div class="pair"><label>Narrator<select id="narrator"></select></label><label>Reading speed<select id="speed"></select></label></div>
+<section><small>02 &nbsp; Voices</small>
+<label id="piperDirection" hidden>Delivery<select id="cue40"><option>Original</option><option>Paced</option><option value="Auto">Auto director</option><optgroup label="Manual performance"><option>Joy</option><option>Relief</option><option>Whisper</option><option>Sadness</option><option>Anger</option><option>Fear</option><option>Question</option><option>Affection</option><option>Suspicion</option></optgroup></select></label><div class="pair"><label>Narrator<select id="narrator"></select></label><label>Reading speed<select id="speed"></select></label></div>
 <label class="file" id="profileLabel" hidden>Add a numerical design for casting<input type="file" id="import28" accept=".json"></label>
 <div id="designNote" role="status"></div>
 <label class="confirm"><input type="checkbox" id="cast"> Assign separate voices to dialogue</label>
@@ -42,6 +46,12 @@
 <p>This location is remembered for Reader and independent Studio exports on this Windows account. Choose a non-synced local folder for private work.</p>
 <div class="pair"><label>Filename prefix<input id="name" maxlength="60" value="Reading" spellcheck="false"></label>
 <label>Format<select id="format"><option value="mp3-128">MP3 · 128 kbps</option><option value="mp3-192">MP3 · 192 kbps</option><option value="mp3-320">MP3 · 320 kbps</option><option value="wav">WAV · 24 kHz</option><option value="master">WAV · 48 kHz / 24-bit</option></select></label></div>
+<div hidden id="usage41">
+<label>Intended use<select id="scope41"><option value="private">Private listening</option><option value="commercial">Commercial production · no distribution</option><option value="publication">Publish a commercial audiobook</option></select></label>
+<p id="permission41" role="status"></p>
+<a href="voice40.html#register" target="_blank" rel="noopener">Commercial Rights Manager ↗</a>
+</div>
+<label id="localOnly40" class="confirm" hidden><input type="checkbox" id="private40"><span id="conditions41">Private listening only. I will keep this file and credits locally, with no publication, commercial use, cloning or training. Individual releases remain unverified.</span></label>
 <label class="confirm"><input id="approve" type="checkbox"><span>I have reviewed the source, voices and folder. I have the rights to this original unprotected text and approve this export. It contains no private material, protected performances or impersonation.</span></label>
 <div class="buttons"><button id="save" disabled class="primary">Export audio</button><button id="cancel" hidden>Cancel</button></div>
 <progress id="progress28" hidden></progress><div id="status" role="status"></div><div id="results"></div>

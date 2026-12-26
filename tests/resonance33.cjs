@@ -28,7 +28,7 @@ function survey(lines){
   if(preview)fs.mkdirSync(dir,{recursive:true});
   assert.equal(report.id,"independent-33.1");
   for(const [file,sha] of Object.entries(report.sourceFiles))
-    assert.equal(hash(fs.readFileSync(file,"utf8").replace(/\r\n/g,"\n")),sha,file);
+    require("./training-source.cjs")(file,sha);
   for(const key of ["acoustic","excitation"]){
     assert.equal(hash(Float32Array.from(SpindleWeights33[key].flat(Infinity))),report[key].sha256);
     assert.ok(report[key].validationMSE<report[key].zeroMSE);

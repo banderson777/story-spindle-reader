@@ -1,4 +1,4 @@
-# Story Spindle Reader 5.3.0 and Voice Designer 3.3
+# Story Spindle Reader 6.1.0 and Voice Designer 4.1
 
 **Story Spindle Reader is a Chrome extension for Windows that reads Google Docs aloud.** Click where you want to start, or highlight just the lines you want to hear. Listen for awkward phrasing as you revise, give characters different voices, or save selected chapters as an MP3 or WAV. Set up Reader once per Chrome profile. There’s no script to install in each document.
 
@@ -33,7 +33,7 @@ If Reader can’t find the text, click inside a body paragraph and try highlight
 | Check who’s speaking in a conversation | Choose **Full Cast**. Give the narrator and each character a voice, then correct any lines assigned to the wrong speaker. |
 | Try different voices for a character | Open **Voice Designer** in the studio tab. Adjust pitch, pace or tone and compare the same line before saving a preset. |
 | Experiment without third-party voice data | Choose **Strict** to hear Story Spindle’s independent synthetic voices. |
-| Compare British and US voices | In **Standard**, switch between voices in the **English voice** menu and replay the same paragraph. |
+| Compare British and US voices | Choose **Neural Library · UK & US** and start with **Original**. The installed stock voices are for private listening only. |
 | Listen to a draft away from your desk | Choose **Export audio · MP3 or WAV**. You can save a single chapter, a range or a whole document tab. |
 
 Start in **Standard** to open **Storyteller** or **Full Cast**. Both open a new Chrome tab. Expressive narration uses VoxCPM2 and has [additional requirements](#requirements-and-limits). The separate Story Spindle Studio application is optional.
@@ -67,7 +67,7 @@ If Story Spindle Studio was already running during the upgrade, finish active wo
 
 ## Upgrade
 
-1. Open `chrome://extensions`, find **Story Spindle Reader**, and click its circular **Reload** button. Verify **5.3.0**.
+1. Open `chrome://extensions`, find **Story Spindle Reader**, and click its circular **Reload** button. Verify **6.1.0**.
 2. Refresh your open Google Docs tabs. Keep this project and the registered helper together. The extension ID and native registration are unchanged from v2.
 3. Click in a body paragraph or highlight a passage. Use the extension icon or **Alt+R**. If needed, set the shortcut at `chrome://extensions/shortcuts`.
 
@@ -132,7 +132,35 @@ Third-party software, voices, models, recordings and datasets retain their own l
 
 ## Voice Designer reference
 
-[Voice Designer guide](docs/voice-designer.md) · [Performance tools](#professional-performance-learning) · [Voice quality](#voice-quality) · [Accents](#accent-library)
+[Voice Designer guide](docs/voice-designer.md) · [British voices and rights](docs/british-4.1.md) · [Performance tools](#professional-performance-learning) · [Voice quality](#voice-quality) · [Accents](#accent-library)
+
+## British Neural Voices & Commercial Rights Manager · 4.1
+
+Reload Reader **6.1.0** at `chrome://extensions` and refresh Docs. The pop-up shows **v6.1** at bottom right. Select **Neural Library · UK & US**. Choose **Original** for unmodified playback, or open **Neural Voice Library 4.1** for blind comparison, casting and permission checks. In local Studio, save work, restart the server and open **Sound studio → Neural Library**.
+
+The optional UK packages provide one Northern English male voice and 28 Southern English female speaker profiles. **Stock voices are for private listening only under the current review.** No commercial or publication approvals are included. The desktop reviewer uses **Manage Voice Rights.cmd**. Use Strict for speech without third-party voice data.
+
+[British voice setup, commissioned recording and rights checks](docs/british-4.1.md)
+
+### US library · 4.0
+
+Joe and Mike are optional third-party US English voices for private local listening only. The model cards report CC0 speech datasets. Individual releases and complete prompt rights remain unverified. Do not publish, redistribute, impersonate, clone, train on or commercially exploit these voices or their output. Keep Strict mode for work that excludes third-party speech.
+
+[Installation, listening tests, source audit and exports](docs/neural-library-4.0.md)
+
+## Acoustic Reconstruction & Speech Clarity · 3.5
+
+[Open Voice Designer 3.5](extension/voice35.html) · [Naturalness Laboratory 4.0](extension/voice35.html#lab) · [Listening guide and source details](docs/clarity-3.5.md)
+
+Rowan remains available for compatibility. Development of that voice is paused following intelligibility problems. Try the original example, confirm the text rights and audition it. Use **Hidden phrases · transcription** to check what you can understand without seeing the words. All 12 presets and 132 controls remain available. The voice is still synthetic.
+
+Reload **Reader 6.1.0** at `chrome://extensions` and refresh open Docs tabs. In Strict mode choose **Rowan · Crystal Clear 3.5** or save the exact designer settings with **Use in Google Docs** and select **My design**. Restart local Studio after saving work. Previous numerical designs load as **Legacy** until you choose a Resonance base and a new treatment. No stock voice or recording is used in this engine.
+
+## Context-Aware Speech & Natural Phrasing · 3.4
+
+[Open Voice Designer 3.4](extension/voice34.html) · [Compare 3.4 and 3.3](extension/voice34.html#lab) · [Listening guide and provenance](docs/phrasing-3.4.md)
+
+Reload **Reader 6.1.0**, refresh Docs and restart local Studio after saving your work. Choose **Rowan → Neural Master → Studio Resonance → Auto**. Try the original question and answer. Open the pronunciation editor to change a single occurrence. The 16 new controls bring the total to 132. Older designs load with the director off. Choose Auto to enable the new layer.
 
 ## Natural Resonance & Harmonic Refinement · 3.3
 
@@ -140,7 +168,7 @@ Third-party software, voices, models, recordings and datasets retain their own l
 
 Start with **Rowan → Neural Master → Studio Resonance**. Compare it with Studio Clean, Neural Studio, Smooth Resonance and Natural Resonance. The designer adds 16 harmonic controls for a total of 116, measured vowel pitch and per-voice calibration. The compact neural models were trained locally on original synthetic exercises. Human recordings, licensed benchmarks and manuscripts are excluded.
 
-Reload Reader **5.3.0**, refresh Docs tabs and restart the local Studio server after saving your work. **Use in Google Docs** stores the current numerical design in this Chrome profile. For a direct high-rate file choose **Save 48 kHz WAV** after reviewing a Studio Resonance take.
+Reload Reader **6.1.0**, refresh Docs tabs and restart the local Studio server after saving your work. **Use in Google Docs** stores the current numerical design in this Chrome profile. For a direct high-rate file choose **Save 48 kHz WAV** after reviewing a Studio Resonance take.
 
 ## Independent Neural Voice Synthesis · 3.2
 
@@ -148,7 +176,7 @@ Reload Reader **5.3.0**, refresh Docs tabs and restart the local Studio server a
 
 Start with **Rowan → Neural Master → Neural Studio**. The new 48 kHz voice source, learned phrasing and 16 advanced controls are experimental. Compare Original, Studio Clean, Neural Natural and Neural Studio before choosing a default. Studio Clean remains available. Use **Save 48 kHz WAV** on a reviewed Neural Studio take for direct high-rate output.
 
-Reload Reader **5.3.0**, refresh open Docs tabs and restart the local Studio server after saving any work. Use **Use in Google Docs** to save an independent design to your Chrome profile. Training uses only original procedural exercises. The separate licensed voices are excluded.
+Reload Reader **6.1.0**, refresh open Docs tabs and restart the local Studio server after saving any work. Use **Use in Google Docs** to save an independent design to your Chrome profile. Training uses only original procedural exercises. The separate licensed voices are excluded.
 
 ## Voice Purity & Acoustic Restoration · 3.1
 

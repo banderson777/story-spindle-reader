@@ -1,0 +1,30 @@
+{
+  "revision": "6f75de497640247e030d7607ac2a5fe335b6f8e9",
+  "publisher": "https://huggingface.co/rhasspy/piper-voices",
+  "recordings": "Demirsahin, Kjartansson, Gutkin and Rivera (2020), Google, Open-source Multi-speaker Corpora of the English Accents in the British Isles, OpenSLR 83, https://www.openslr.org/83/ · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
+  "engine": "Piper 1.9.2 · GPL-3.0-or-later · https://github.com/OHF-Voice/piper1-gpl",
+  "northern": {
+    "package": "northern_english_male",
+    "name": "Northern England · Male",
+    "speakers": 1,
+    "base": "rdh · https://github.com/r-dh/dutch-vl-tts · CC0",
+    "model": "41199d55776c142c151e018cf77bea80ca5f01b7b834f81cd781df5b751bf2fb",
+    "config": "0159d481609238e47e31114496d004b86d7b49d1f95a81adfb6e5ff758d99013",
+    "card": "a27eec63b7d43f040b0a691c15a3d9a2aeceab266768290efcb30584a6af832f"
+  },
+  "southern": {
+    "package": "southern_english_female",
+    "name": "Southern England · Female",
+    "speakers": 28,
+    "base": "Bakhturina, Lavrukhin, Ginsburg and Zhang · Hi-Fi Multi-Speaker English TTS, reader 92, NVIDIA · https://www.openslr.org/109/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+    "model": "c7fa10820ead9cdac58d4da9b9e418cda5b0db1e8d6dfa2fd1a8ecdefc901867",
+    "config": "79b6de5bd2bfd9d9ec8e7ebe8270bed096eb17b105a65e461ebb2e720ec0c160",
+    "card": "8367df18ab0daae99055d5cca5e359e8f9e010bf2b9540d267f2210afac45e4e"
+  },
+  "licensed": {
+    "provider": "ReadSpeaker speechEngine SDK, Windows offline · https://www.readspeaker.com/products/speechengine-sdk/",
+    "catalog": "https://www.readspeaker.com/languages-voices/british-english/",
+    "male": ["Adam", "Alfie", "Barwyn", "Jude"],
+    "female": ["Alice", "Branwen", "Bridget", "Daisy", "Gemma"]
+  }
+}

@@ -28,7 +28,7 @@ function write(name,pcm,rate,details){
   assert.equal(proof.humanRecordings+proof.externalWeights,0);
   assert.equal(proof.manuscriptTraining||proof.benchmarkTraining,false);
   for(const [file,expected] of Object.entries(proof.sourceFiles))
-    assert.equal(hash(fs.readFileSync(file,"utf8").replace(/\r\n/g,"\n")),expected,file);
+    require("./training-source.cjs")(file,expected);
   for(const part of ["acoustic","excitation"]){
     const values=Float32Array.from(SpindleWeights32[part].flat(Infinity));
     assert.equal(hash(values),proof[part].sha256);

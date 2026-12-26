@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f4f3eb;color:#173e39;font:15px/1.5 "Segoe UI",sans-serif}
+header{background:#113f39;color:#fffdf6}
+header div,main{width:min(1110px,94vw);margin:auto}
+header div,nav,.row,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header div{padding:17px 0}
+header b{font:700 24px Georgia}
+header span{color:#d2e6d9}
+header strong{margin-left:auto;color:#ffc993;font-size:11px;letter-spacing:.15em}
+nav{padding:20px 0;gap:20px;font-size:14px}
+a,.link{color:#106760;font-weight:600;text-underline-offset:4px}
+.row{justify-content:space-between}
+h1,h2,h3{font:normal 24px Georgia;margin:0}
+h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.03em}
+h3{font-size:20px}
+p{color:#47605a;margin:10px 0 16px}
+.intro{margin:6px 0 22px}
+.grid,.pair{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.pair{grid-template-columns:1fr 1fr;gap:12px}
+section,details{background:#fffef9;border:1px solid #d2dcd3;border-radius:18px;padding:clamp(16px,2vw,28px);min-width:0}
+details{margin:18px 0 36px}
+summary,label{font-weight:600}
+summary,button,select,#voices label{cursor:pointer}
+#voices{margin:16px 0}
+#voices label,.take{border:1px solid #becfc5;border-radius:12px;padding:14px}
+#voices label:has(:checked){border-color:#177064;background:#edf6ef;box-shadow:inset 0 0 0 1px #177064}
+#voices b{font:24px Georgia}
+small{display:block;color:#46605b;font-weight:400}
+input{accent-color:#15675b;margin:4px 9px 0 0}
+textarea,select,button{font:inherit;color:inherit;background:white;border:1px solid #becfc5;border-radius:9px;padding:9px 13px}
+select,textarea,audio{display:block;width:100%;margin-top:5px}
+textarea{resize:vertical;margin-bottom:14px;font:19px/1.45 Georgia}
+button{background:#f0f4ef;font-size:14px;font-weight:600}
+.primary{background:#11655b;color:white;border-color:#11655b}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):hover{box-shadow:inset 0 0 0 1px currentColor}
+.link{border:none;background:transparent}
+.confirm{display:flex;align-items:flex-start;font-size:14px;font-weight:400;margin-bottom:15px}
+#effect,.take label{font-size:14px}
+#status{margin-bottom:0}
+.error{color:#932c1d}
+.take{margin:12px 0}
+.take label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.take select{width:auto;padding:4px 8px;margin:0}
+hr{border:none;border-top:1px solid #dae4dc;margin:24px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:790px){.grid{grid-template-columns:1fr}nav{gap:12px}header strong{display:none}}
+@media(max-width:400px){.pair:not(#voices){grid-template-columns:1fr}#voices label{padding:9px}}
+
+[hidden]{display:none!important}
+#register{margin-top:20px}
+#register details{padding:12px 16px;margin:8px 0}
+.picker{display:block;margin-top:18px}
+#opponent,#british{margin-bottom:12px}
+#grants41{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#grants41 span{font-size:13px;border-radius:6px;padding:6px 10px;text-transform:capitalize}
+.ok{color:#155347;background:#e1f3e7}
+.locked{background:#f8eadc;color:#82421b}
+#state41,#reviewStatus{overflow-wrap:anywhere}

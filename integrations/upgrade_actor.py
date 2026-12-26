@@ -57,6 +57,22 @@ def independent_output28(body):
     if rel=="studio/server.py" and '"/voice33.html"' not in text:
         text=once(text,'"/actor32.js", "/icon48.png"',
             '"/actor32.js", "/voice33.html", "/resonance33.js", "/weights33.js", "/icon48.png"')
+    if rel=="studio/server.py" and '"/voice34.html"' not in text:
+        text=once(text,'"/weights33.js", "/icon48.png"',
+            '"/weights33.js", "/voice34.html", "/director34.js", "/weights34.js", "/icon48.png"')
+    if rel=="studio/server.py" and '"/voice35.html"' not in text:
+        text=once(text,'"/weights34.js", "/icon48.png"',
+            '"/weights34.js", "/voice35.html", "/clarity35.js", "/monitor35.js", "/weights35.js", "/icon48.png"')
+    return library40(rel,text)
+
+
+def library40(rel,text):
+    if rel=="studio/server.py" and '"/voice40.html"' not in text:
+        return once(text,'"/weights35.js", "/icon48.png"',
+            '"/weights35.js", "/voice40.html", "/voice40.css", "/voice40.js", "/icon48.png"')
+    if rel=="web/audio.js" and 'href="/voice40.html"' not in text:
+        link='<a class="secondary" href="/designer.html" target="_blank" rel="noopener">Voice Designer ↗</a>'
+        return once(text,link,link+' <a class="secondary" href="/voice40.html" target="_blank" rel="noopener">Neural Library ↗</a>')
     return text
 
 

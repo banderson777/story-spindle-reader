@@ -1,7 +1,9 @@
 const {chromium}=require("playwright"),assert=require("node:assert/strict");
 const {pathToFileURL}=require("node:url");
 (async()=>{
-  const resonance33=process.argv.includes("--resonance33");
+  const clarity35=process.argv.includes("--clarity35");
+const phrasing34=clarity35||process.argv.includes("--phrasing34");
+const resonance33=phrasing34||process.argv.includes("--resonance33");
   const actor32=resonance33||process.argv.includes("--actor32"),purity=actor32||process.argv.includes("--purity");
   const browser=await chromium.launch({channel:"chromium",headless:true});
   try{
@@ -9,9 +11,9 @@ const {pathToFileURL}=require("node:url");
     await page.context().setOffline(true);
     page.on("console",msg=>console.log(msg.text().slice(0,400)));
     page.on("pageerror",e=>console.error(e.message));
-    await page.goto(pathToFileURL(resonance33?"extension/voice33.html":actor32?"extension/voice32.html":purity?"extension/voice31.html":"extension/voice30.html").href);
+    await page.goto(pathToFileURL(clarity35?"extension/voice35.html":phrasing34?"extension/voice34.html":resonance33?"extension/voice33.html":actor32?"extension/voice32.html":purity?"extension/voice31.html":"extension/voice30.html").href);
     const stats=await page.evaluate(async ()=>{
-      const n=globalThis.SpindleResonance33||globalThis.SpindleActor32||globalThis.SpindlePurity||SpindleWaveform,adapter=await navigator.gpu?.requestAdapter();
+      const n=globalThis.SpindleClarity35||globalThis.SpindlePhrasing34||globalThis.SpindleResonance33||globalThis.SpindleActor32||globalThis.SpindlePurity||SpindleWaveform,adapter=await navigator.gpu?.requestAdapter();
       const args=["A bird flew by. The road led home.","Rowan",{},"",1,{mode:"Neural Master",...(globalThis.SpindleResonance33?{treatment:"Studio Resonance"}:globalThis.SpindleActor32?{treatment:"Neural Studio"}:{})}];
       const cpu=n.render(...args),gpu=await n.renderGPU(...args);
       let max=0;
@@ -35,13 +37,17 @@ const {pathToFileURL}=require("node:url");
         if(resonance33&&!await page.isVisible("#v-foldSoft"))
           await page.locator("#controls summary",{hasText:"Advanced Naturalness"}).click();
         await page.fill("#v-foldSoft","71");
+        if(phrasing34){
+          await page.fill("#v-focus34","71");
+          if(!await page.isVisible("#v-warmth33"))await page.locator("#controls summary",{hasText:"Harmonics & Resonance"}).click();
+        }
         if(resonance33)await page.fill("#v-warmth33","61");
       }
       await page.fill("#words","The sea is still.");await page.check("#consent");await page.click("#render");
       await page.waitForFunction(()=>document.querySelector("#play:enabled,#status.error"));
       assert.ok(await page.isEnabled("#play"),await page.innerText("#status"));
       assert.ok((await page.innerText("#metrics")).includes(name));
-      if(name==="Neural Master")await page.locator("#inspector30").screenshot({path:resonance33?".test-output/performance33/inspection.png":actor32?".test-output/performance32/inspection.png":purity?".test-output/performance31/inspection.png":".test-output/performance30/inspection.png"});
+      if(name==="Neural Master")await page.locator("#inspector30").screenshot({path:clarity35?".test-output/performance35/inspection.png":phrasing34?".test-output/performance34/inspection.png":resonance33?".test-output/performance33/inspection.png":actor32?".test-output/performance32/inspection.png":purity?".test-output/performance31/inspection.png":".test-output/performance30/inspection.png"});
     }
     if(purity){
       if(actor32){
@@ -52,7 +58,7 @@ const {pathToFileURL}=require("node:url");
         await page.selectOption("#delivery32","Dialogue");
         assert.ok(await page.isHidden("#wav48"));
         await page.evaluate(()=>window.scrollTo(0,0));
-        await page.screenshot({path:resonance33?".test-output/performance33/advanced.png":".test-output/performance32/advanced.png"});
+        await page.screenshot({path:clarity35?".test-output/performance35/advanced.png":phrasing34?".test-output/performance34/advanced.png":resonance33?".test-output/performance33/advanced.png":".test-output/performance32/advanced.png"});
       }
       await page.selectOption("#treatment","Original");
       assert.ok(await page.isDisabled("#play"));

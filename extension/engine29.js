@@ -107,7 +107,7 @@
       const prev=items[i-1],next=items[i+1];
       w.focus29=!!prev&&!prev.pause&&/^(never|only|really|even|instead|actually|not|but)$/.test(prev.word)&&!weak.test(w.word);
       if(w.rule)continue;
-      if(!w.accent&&!w.pause&&next&&weak.test(w.word)&&v.reduction>58){
+      if(!w.accent&&!w.full34&&!w.pause&&next&&weak.test(w.word)&&v.reduction>58){
         const k=w.phones.findIndex(vowel);
         if(k>=0&&!(w.word==="the"&&vowel(next.phones[0])))w.phones[k]="AX";
       }
@@ -217,7 +217,7 @@
       }else{
         if(lastWord!==e.word){
           lastWord=e.word;
-          if(d.lead==="Auto"){
+          if(d.lead==="Auto"&&phrase.cue?.source!=="Context"){
             const cue=feeling.find(([,re])=>re.test(w.word))?.[0];
             if(cue&&cue!==goal){
               goal=cue;phrase.arc.push(goal);
@@ -299,11 +299,11 @@
       moodChanges:phrases.reduce((s,q,i)=>s+q.arc.length-1+Number(i>0&&q.mood!==phrases[i-1].arc.at(-1)),0)
     });
   }
-  function prepare(text,name="Reed",settings={},rules="",speed=1,options={},epochs=current){
+  function prepare(text,name="Reed",settings={},rules="",speed=1,options={},epochs=current,performance){
     check(epochs);
     const values=voice(name,settings),d=direction(options);
     const region=d.region==="Preset"?profile(name)[1]:d.region;
-    const items=parse(text,rules),v={...values},strength=v.refine/100;
+    const items=performance?performance.parse(text,rules):parse(text,rules),v={...values},strength=v.refine/100;
     planWords(items,v,region);
     const tune=(k,change)=>v[k]=cap(v[k]+strength*change,0,100);
     tune("flow",.45*(v.transition-35));tune("diction",.28*(v.consonant-50));
@@ -311,7 +311,7 @@
     tune("richness",.34*(v.vowels-30));tune("warmth",.45*(v.resonance-45));
     tune("gentleness",.4*(v.softness-40));tune("restraint",.32*(v.emotion-45));
     tune("stability",-.14*v.robotic);tune("breath",.09*v.breathing);
-    const score=base.score(items,v,{...d,region:region==="Australian"?"Southern British":region},speed);
+    const score=base.score(items,v,{...d,region:region==="Australian"?"Southern British":region},speed,performance);
     if(strength)base.refinePlan(score,v,strength,epochs);
     perform(score,items,v,d,region,epochs);
     return {items,values,direction:d,v,score,strength};

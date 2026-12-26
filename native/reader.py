@@ -71,7 +71,17 @@ def serve(source, output):
                 return
             try:
                 action=request.get("op")
-                if action=="folder28":
+                if request=={"op":"catalogue41"}:
+                    import rights41
+                    result=rights41.catalogue()
+                elif action in ("library40","speak40"):
+                    import library40
+                    if action=="library40":
+                        if set(request)!={"op"}:raise ValueError("Unexpected library fields.")
+                        result=library40.status()
+                    else:
+                        result=library40.render(request)
+                elif action=="folder28":
                     import output28
                     result=output28.folder_action(request)
                 elif action=="start28":

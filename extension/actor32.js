@@ -118,10 +118,11 @@
       return dst;
     }
     function stripScene({intent,relationship,delivery,...old}){return old;}
-    function actor(v,studio,state,d,name){
+    function actor(v,studio,state,d,name,performance){
       const x=Object.fromEntries(Object.keys(extra).map(k=>[k,v[k]/100]));
       const tables=new Map();
       return {
+        performance,
         direct(score,physical,items){
           const {plan,phrases}=score,starts=new Map(phrases.map(q=>[q.start,q]));
           let air=0,last=0;
@@ -166,6 +167,7 @@
               length:1-.052*(x.cavity-.5)+.017*tube,nasal:.001*(x.cavity-.5)};
           },state?.feeling||0);
           if(state)state.feeling=feeling;
+          performance?.shape(score,items);
           let frames=0;
           for(const e of plan){
             const phrase=starts.get(e.start);
@@ -177,6 +179,7 @@
           for(const [i,q] of phrases.entries())q.end=phrases[i+1]?.start??frames;
           score.frames=frames;
           if(harmonics)this.harmonics=harmonics.direct(plan,v,physical,name,d.treatment);
+          performance?.clarity?.prepare(plan);
           physical.stability=cap(physical.stability+18*(x.steadyAir-.5),0,100);
           physical.precision=cap(physical.precision+22*(x.articulate-.5),0,100);
         },
@@ -186,6 +189,7 @@
           for(const [i,e] of score.plan.entries()){
             if(plan[i].regenerated)e.regenerated=true;
             delete e.actor32;
+            delete e.acoustic35;
           }
           // Release loud resonant tails before unvoiced air begins. Use a
           // short raised cosine centred on the join, with no discontinuity.
@@ -201,7 +205,8 @@
           // Shape the vowel spectrum around the low resonances with a
           // zero-phase low shelf. Preserve each vowel's energy and taper the
           // effect near joins. Leave consonant spectra and cue timing intact.
-          for(const e of plan){
+          if(performance?.clarity)performance.clarity.finish(raw,plan);
+          else for(const e of plan){
             if(!SpindleEnglish.vowels.includes(e.p)||e.n<3)continue;
             const span=Math.min(480,e.n*.2),low=new Float32Array(e.n);
             let body=raw[e.start],before=0,after=0;
@@ -222,7 +227,7 @@
               raw[i]=cap(raw[i]+mix*(balance*low[j]-raw[i]),-.98,.98);
             }
           }
-          if(harmonics)harmonics.shape(raw,plan,this.harmonics,d.treatment);
+          if(harmonics&&!performance?.clarity)harmonics.shape(raw,plan,this.harmonics,d.treatment);
           this.raw=raw;
           this.reference=decimate(raw);
           return this.reference.slice();
@@ -253,17 +258,22 @@
         pauseRms:gaps?+Math.sqrt(quiet/gaps).toFixed(6):null};
     }
     const legacy32=v=>Object.fromEntries(Object.entries(v).filter(([k])=>Object.hasOwn(base.controls,k)));
-    function run(gpu,text,name="Rowan",settings={},rules="",speed=1,options={},epochs=base.epochs(),state){
+    function run(gpu,text,name="Rowan",settings={},rules="",speed=1,options={},epochs=base.epochs(),state,performance){
       const v=voice(name,settings),d=direction(options),studio=d.treatment==="Neural Studio"||d.treatment==="Studio Resonance";
       if(harmonics&&!resonant(d.treatment)){
         const old=(gpu?parent.renderGPU:parent.render)(text,name,legacy(v),rules,speed,d,epochs,state);
         const inspect=r=>{r.values=v;r.metrics.monitor33=harmonics.inspect(r);return r;};
         return gpu?old.then(inspect):inspect(old);
       }
-      const model=advanced(d.treatment)?actor(v,studio,state,d,name):null;
+      const model=advanced(d.treatment)?actor(v,studio,state,d,name,performance):null;
       const old=stripScene(model?{...d,treatment:studio?"Studio Clean":"Clean"}:d);
       const result=(gpu?base.renderGPU:base.render)(text,name,harmonics?legacy32(legacy(v)):legacy(v),rules,speed,old,epochs,model);
       function finish(r){
+        if(performance?.clarity){
+          performance.clarity.release(r);
+          Object.assign(r.metrics,SpindleVoice29.review(r.pcm,r.plan,r.items,r.phrases));
+          r.metrics.acoustic.after=SpindleRestoration.scan(r.pcm,r.plan);
+        }
         r.metrics.monitor32=monitor(r);
         if(harmonics)r.metrics.monitor33=harmonics.inspect(r);
         r.values=v;r.direction=d;r.metrics.acoustic.treatment=d.treatment;
@@ -286,11 +296,13 @@
       }
       return gpu?result.then(finish):finish(result);
     }
-    return Object.freeze({...base,format,labels,extra:{...base.extra,...extra},controls,resonant,
+    const api=Object.freeze({...base,format,labels,extra:{...base.extra,...extra},controls,resonant,
       voice,direction,design,advanced,treatments,training,
       previous:s=>parent.previous({...s,direction:stripScene(s.direction),values:legacy(s.values)}),
       render:(...args)=>run(false,...args),renderGPU:(...args)=>run(true,...args),
       provenance:async n=>({...await base.provenance(n),[harmonics?"resonance33":"actor32"]:training})});
+    if(harmonics&&globalThis.SpindleDirector34)globalThis.SpindlePhrasing34=SpindleDirector34.install(api,run);
+    return api;
   }
   globalThis.SpindleActor32=create(null);
   if(globalThis.SpindleHarmonics)globalThis.SpindleResonance33=create(SpindleHarmonics);

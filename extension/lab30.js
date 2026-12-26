@@ -1,7 +1,7 @@
 // Local diagnostics for independent takes only.
 (()=>{
   "use strict";
-  const $=id=>document.getElementById(id),resonance33=document.documentElement.dataset.engine==="resonance33",actor32=resonance33||document.documentElement.dataset.engine==="actor32",engine=resonance33?SpindleResonance33:actor32?SpindleActor32:$("treatment")?SpindlePurity:SpindleWaveform,{rate}=engine;
+  const $=id=>document.getElementById(id),clarity35=document.documentElement.dataset.engine==="clarity35",phrasing34=clarity35||document.documentElement.dataset.engine==="phrasing34",resonance33=phrasing34||document.documentElement.dataset.engine==="resonance33",actor32=resonance33||document.documentElement.dataset.engine==="actor32",engine=clarity35?SpindleClarity35:phrasing34?SpindlePhrasing34:resonance33?SpindleResonance33:actor32?SpindleActor32:$("treatment")?SpindlePurity:SpindleWaveform,{rate}=engine;
   const descriptions={
     Classic:"Original 2.6 synthesis with the 24 shared controls.",
     Natural:"2.9 physical synthesis with the first 68 controls.",
@@ -33,10 +33,24 @@
         $("treatment").value==="Clean"?"Smoother transitions, softer breath and adaptive de-essing.":"Adds a second consonant take where needed and repairs isolated spikes. Allow extra rendering time.";
     }
     if(actor32)for(const k of ["intent","relationship","delivery"])$(k+"32").disabled=busy||!engine.advanced($("treatment").value);
+    if(phrasing34){
+      const enabled=engine.resonant($("treatment").value);
+      if(clarity35){
+        $("reconstruction35").disabled=busy||!enabled;
+        $("note35").textContent=!enabled?"Legacy base active. Select Neural or Neural Master and a Resonance base to use 3.5.":({
+          "Legacy":"Exact 3.4 playback with the selected base and director.",
+          "Crystal Clear":"Stronger consonant releases and brighter vowels. Check for sharpness.",
+          "Natural Speech":"Moderate articulation and lighter processing for everyday reading.",
+          "Audiobook Master":"Measured pacing and gentler releases. Choose Studio Resonance for a 48 kHz WAV."
+        })[$("reconstruction35").value];
+      }
+      $("director34").disabled=busy||!enabled;
+      $("directorNote").textContent=!enabled?"Choose a Resonance treatment to enable 3.4.":$("director34").value==="Off"?(clarity35&&$("reconstruction35").value!=="Legacy"?"3.5 articulation with the phrasing director off.":"Original 3.3 timing and pronunciation."):$("director34").value==="Manual"?"Use 3.4 pronunciation and timing with the original phrase cues and your emotion settings.":"Follows questions, scene cues and speaker history. Switch to Manual to turn off inferred subtext and answer emphasis.";
+    }
     $("gpu30").disabled=busy||!mode.startsWith("Neural");
     const groups=$("controls").querySelectorAll("details");
     groups.forEach((group,i)=>{
-      const disabled=i===9?!engine.resonant($("treatment").value):i===8?!engine.advanced($("treatment").value):mode==="Classic"?i>=4:mode==="Natural"&&i>=7;
+      const disabled=i===10?!engine.resonant($("treatment").value)||$("director34").value==="Off":i===9?!engine.resonant($("treatment").value):i===8?!engine.advanced($("treatment").value):mode==="Classic"?i>=4:mode==="Natural"&&i>=7;
       group.querySelectorAll("input").forEach(input=>input.disabled=disabled||busy);
       group.classList.toggle("inactive30",disabled);
     });
@@ -46,7 +60,7 @@
   }
   function stop(msg="Stopped."){
     if(!queue.length)return;
-    generation++;detach();queue=[];paused=false;status(msg);sync();
+    generation++;detach();queue=[];scene={};paused=false;status(msg);sync();
   }
   async function next(){
     const job=++generation;
@@ -59,7 +73,9 @@
       await new Promise(r=>setTimeout(r,12));
       if(job!==generation||!$("approve30").checked)return;
       const s=editor.inputs(),run=$("gpu30").checked?engine.renderGPU:engine.render;
-      const take=await run(queue[index],s.voice,s.values,s.rules,s.speed,s.direction,s.epochs,actor32?scene:undefined);
+      const rules=phrasing34?s.rules.split("\n").filter(line=>!line.includes("#")).join("\n"):s.rules;
+      if(phrasing34&&queue[index].startsWith("\n\n"))scene={};
+      const take=await run(queue[index],s.voice,s.values,rules,s.speed,s.direction,s.epochs,actor32?scene:undefined);
       if(job!==generation)return;
       const buffer=ctx.createBuffer(1,take.pcm.length,rate);
       buffer.copyToChannel(take.pcm,0);
@@ -85,6 +101,8 @@
   }
   function init(api){
     editor=api;
+    if(clarity35)$("reconstruction35").onchange=()=>editor.invalidate();
+    if(phrasing34)$("director34").onchange=()=>editor.invalidate();
     if($("treatment"))$("treatment").onchange=()=>editor.invalidate();
     $("synthesis").onchange=$("gpu30").onchange=()=>{
       if(actor32&&!$("synthesis").value.startsWith("Neural")&&engine.advanced($("treatment").value))$("treatment").value="Studio Clean";
@@ -94,7 +112,10 @@
       if(!$("approve30").checked||busy)return;
       stop();editor.halt();editor.lab.stop();
       ctx??=new AudioContext();
-      scene={};queue=split($("longText30").value);index=0;next();
+      scene={};
+      const text=$("longText30").value;
+      queue=phrasing34?text.split(/\n\s*\n/).flatMap(part=>split(part).map((s,i)=>i?s:"\n\n"+s)):split(text);
+      index=0;next();
     };
     $("skip30").onclick=()=>{index++;next();};
     $("pause30").onclick=async()=>{
@@ -133,6 +154,19 @@
         button.textContent=cue.time.toFixed(3)+" s · "+cue.phone+" · word "+cue.word+" · "+cue.kind;
         button.onclick=()=>{$("position30").value=Math.round(1000*cue.time*rate/take.pcm.length);draw(Math.round(cue.time*rate));editor.playTake(cue.time);};
         $("issues31").append(button);
+      }
+    }
+    if(clarity35){
+      const m=take.metrics.clarity35;
+      const db=v=>v==null?"—":v+" dB";
+      $("clarityNote35").textContent=take.direction.reconstruction+" · "+(m.alerts.join(" · ")||(m.count<3?"Try a longer passage.":"No broad spectral warnings. Listen to verify each word."));
+      $("clarityMetrics35").textContent="Vowel presence "+db(m.presence)+" · upper detail "+db(m.detail)+" · bass "+(m.bassShare==null?"—":m.bassShare+"%")+" · contrast "+db(m.contrast)+" · sparse harmonics "+m.missing+"/"+m.count+" · weak consonants "+m.weak+"/"+m.consonants+" · guessed words "+m.guesses;
+      $("clarityCues35").replaceChildren();
+      for(const cue of m.cues.slice(0,8)){
+        const b=document.createElement("button");
+        b.textContent=cue.kind+" · "+cue.phone+" · word "+cue.word;
+        b.onclick=()=>editor.playTake(cue.time);
+        $("clarityCues35").append(b);
       }
     }
     if(resonance33){

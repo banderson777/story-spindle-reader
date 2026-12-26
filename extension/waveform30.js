@@ -266,7 +266,7 @@
         const r=base.render(text,name,old,rules,speed,legacy,epochs);
         return {done:{...r,values,direction:d,metrics:{...r.metrics,mode,backend:"CPU"}}};
       }
-      const {score,v,items,strength}=base.prepare(text,name,old,rules,speed,legacy,epochs);
+      const {score,v,items,strength}=base.prepare(text,name,old,rules,speed,legacy,epochs,actor?.performance);
       if(mode!=="Natural")perform(score,values);
       if(actor)actor.direct(score,v,items);
       const pcm=actor?actor.synthesize(score,v):restoration?restoration.synth(score,v,treatment):base.synth(score,v);

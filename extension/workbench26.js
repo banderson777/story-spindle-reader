@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const resonance33=document.documentElement.dataset.engine==="resonance33";
+  const clarity35=document.documentElement.dataset.engine==="clarity35",phrasing34=clarity35||document.documentElement.dataset.engine==="phrasing34",resonance33=phrasing34||document.documentElement.dataset.engine==="resonance33";
   const actor32=resonance33||document.documentElement.dataset.engine==="actor32";
   const purity=actor32||document.documentElement.dataset.engine==="purity";
   const wave30=purity||document.documentElement.dataset.engine==="waveform";
@@ -9,16 +9,16 @@
   const modern=neural||document.documentElement.dataset.engine==="natural";
   const strict=modern||document.documentElement.dataset.engine==="independent";
   let lab;
-  const speech=resonance33?globalThis.SpindleResonance33:actor32?globalThis.SpindleActor32:purity?globalThis.SpindlePurity:wave30?globalThis.SpindleWaveform:latest?globalThis.SpindleVoice29:neural?globalThis.SpindleNeural:modern?globalThis.SpindleNatural:globalThis.SpindleSpeech,english=globalThis.SpindleEnglish,bridge=globalThis.SpindleKokoro;
+  const speech=clarity35?globalThis.SpindleClarity35:phrasing34?globalThis.SpindlePhrasing34:resonance33?globalThis.SpindleResonance33:actor32?globalThis.SpindleActor32:purity?globalThis.SpindlePurity:wave30?globalThis.SpindleWaveform:latest?globalThis.SpindleVoice29:neural?globalThis.SpindleNeural:modern?globalThis.SpindleNatural:globalThis.SpindleSpeech,english=globalThis.SpindleEnglish,bridge=globalThis.SpindleKokoro;
   const reg=globalThis.SpindleRegister,wave=globalThis.SpindleWave;
   const $=id=>document.getElementById(id);
-  const example=modern?"I thought YOU were gone. Finally, we’re safe. Can you hear the river?":"The river is quiet. A little boat moves under the bridge. Can you hear the water?";
+  const example=clarity35?"Please pack the red case. Keep the spare key by the gate. Six soft shoes stood by the shop.":phrasing34?"Who borrowed the blue coat? Nell borrowed the blue coat. I read the letter yesterday. I will read it tomorrow.":modern?"I thought YOU were gone. Finally, we’re safe. Can you hear the river?":"The river is quiet. A little boat moves under the bridge. Can you hear the water?";
   const practice=["A blue bird sings in the old tree.","Can you hear the river?","The last light fades. Good night!"];
   const notice=[reg.credits,reg.apache,reg.mit].join("\n\n");
   const permitted=strict?"formant26":"kokoro1";
   const source=reg.sources.find(s=>s.id===permitted);
-  const version=resonance33?"3.3":actor32?"3.2":purity?"3.1":wave30?"3.0":latest?"2.9":neural?"2.8":modern?"2.7":"2.6";
-  const sourceName=resonance33?"Independent Natural Resonance 3.3":actor32?"Independent Neural Voice 3.2":purity?"Independent acoustic restoration 3.1":wave30?"Independent waveform synthesis 3.0":latest?"Independent Natural Voice 2.9":neural?"Independent English · Neural 2.8":modern?"Independent English · Natural 2.7":source.name;
+  const version=clarity35?"3.5":phrasing34?"3.4":resonance33?"3.3":actor32?"3.2":purity?"3.1":wave30?"3.0":latest?"2.9":neural?"2.8":modern?"2.7":"2.6";
+  const sourceName=clarity35?"Independent Speech Clarity 3.5":phrasing34?"Independent Natural Phrasing 3.4":resonance33?"Independent Natural Resonance 3.3":actor32?"Independent Neural Voice 3.2":purity?"Independent acoustic restoration 3.1":wave30?"Independent waveform synthesis 3.0":latest?"Independent Natural Voice 2.9":neural?"Independent English · Neural 2.8":modern?"Independent English · Natural 2.7":source.name;
   const direction=()=>modern?lab.direction():undefined;
   const finish=()=>new Promise(resolve=>setTimeout(resolve,0));
   const json=(value,name)=>wave.download(new Blob([JSON.stringify(value,null,2)],{type:"application/json"}),name);
@@ -80,11 +80,26 @@
     $("phones").replaceChildren();$("guess").textContent="";
     if(!$("words").value.trim())return;
     try{
-      const items=(modern?speech:english).parse($("words").value,$("rules").value);
+      const directed=phrasing34&&$("director34").value!=="Off"&&speech.resonant($("treatment").value);
+      const oldParser=directed?SpindlePhrasing34:phrasing34?SpindleResonance33:modern?speech:english;
+      const text=$("words").value,rules=$("rules").value;
+      const items=clarity35&&direction().reconstruction!=="Legacy"
+        ?speech.parse(text,rules,directed):oldParser.parse(text,rules);
       const guessed=new Set(items.filter(i=>i.guess).map(i=>i.word));
       $("guess").textContent=(guessed.size?"Check the amber rule-based guesses. ":"")+"Showing the first 120 words. "+guessed.size+" unique guesses.";
       for(const i of items.slice(0,120)){
-        const tag=el("span",i.word+" · "+i.phones.join(" "));if(i.guess)tag.className="guess";
+        const tag=el(directed?"button":"span",i.word+(directed?"#"+i.occurrence:"")+" · "+i.phones.join(" "));
+        if(directed)tag.onclick=()=>{
+          const key=i.word+"#"+i.occurrence,field=$("rules");
+          const lines=field.value.trim().split("\n").filter(Boolean);
+          const found=lines.findIndex(line=>line.split("=")[0].trim().toLowerCase()===key);
+          if(found<0)lines.push(key+" = "+i.phones.join(" "));
+          field.value=lines.join("\n");
+          const index=found<0?lines.length-1:found;
+          const end=lines.slice(0,index+1).join("\n").length;
+          field.focus();field.setSelectionRange(end-lines[index].length+lines[index].indexOf("=")+1,end);
+          field.oninput();
+        };if(i.guess)tag.className="guess";
         $("phones").append(tag);
       }
     }catch(e){$("guess").textContent=e.message;}
@@ -109,11 +124,12 @@
     if(wave30)groups.push("Waveform · 16 controls");
     if(actor32)groups.push("Advanced Naturalness · 16 controls");
     if(resonance33)groups.push("Harmonics & Resonance · 16 controls");
+    if(phrasing34)groups.push("Natural phrasing · 16 controls");
     for(const name of speech.names)$("voice").add(new Option(name,name));
     if(actor32)$("voice").value="Rowan";
     for(const [i,title] of groups.entries()){
-      const box=el("details","");box.open=resonance33?i===9:actor32?i===8:wave30?i===7:latest?i===6:neural?i===5:i===0;box.append(el("summary",title));
-      for(const [key,label] of Object.entries(speech.controls).slice(i===9?100:i===8?84:i===7?68:i===6?52:i===5?40:i*6,i===9?116:i===8?100:i===7?84:i===6?68:i===5?52:i===4?40:i*6+6)){
+      const box=el("details","");box.open=phrasing34?i===10:resonance33?i===9:actor32?i===8:wave30?i===7:latest?i===6:neural?i===5:i===0;box.append(el("summary",title));
+      for(const [key,label] of Object.entries(speech.controls).slice(i===10?116:i===9?100:i===8?84:i===7?68:i===6?52:i===5?40:i*6,i===10?132:i===9?116:i===8?100:i===7?84:i===6?68:i===5?52:i===4?40:i*6+6)){
         const row=el("label",label),slider=el("input",""),output=el("output","");
         slider.type="range";slider.id="v-"+key;slider.min=key==="age"?1:0;slider.max=key==="age"?120:100;
         output.id="o-"+key;slider.setAttribute("aria-label",label);
@@ -227,7 +243,7 @@
       rows["Pitch plan"]=m.plannedHz.length?m.plannedHz.join("–")+" Hz":"—";
       rows["Breath cues"]=m.breaths;
       for(const cue of take.phrases.slice(0,24)){
-        $("phrasing").append(el("span",(cue.arc?.join(" → ")||cue.mood)+" · "+take.items[cue.focus].word));
+        $("phrasing").append(el("span",(cue.cue?cue.cue.source+" · ":"")+(cue.arc?.join(" → ")||cue.mood)+" · "+take.items[cue.focus].word));
       }
     }
     for(const [k,v] of Object.entries(rows)){const div=el("div",k);div.append(el("b",v));$("metrics").append(div);}
@@ -326,7 +342,7 @@
       allowed(take);
       const samples=wave.pcm16(take.native48),hash=await wave.digest(samples);
       allowed(take);
-      wave.download(wave.wav(samples,"Story Spindle "+version+" · "+take.state.direction.treatment+" · "+take.state.voice+" · "+take.metrics.model32+" · 48 kHz · PCM SHA-256 "+hash,48000),"independent-48k-"+hash.slice(0,10)+".wav");
+      wave.download(wave.wav(samples,"Story Spindle "+version+" · "+take.state.direction.treatment+" · "+take.state.voice+" · "+take.metrics.model32+(clarity35?" · "+take.state.direction.reconstruction:"")+" · 48 kHz · PCM SHA-256 "+hash,48000),"independent-48k-"+hash.slice(0,10)+".wav");
     }catch(e){message(e.message,true);}
   };
   async function save(report){
@@ -344,8 +360,12 @@
       const {energy,...metrics}=take.metrics;
       const mode=take.batch?"Neural":take.state.direction?.mode;
       const treatment=purity?(take.batch?(resonance33?"Natural Resonance":actor32?"Neural Natural":"Clean"):take.state.direction.treatment):"";
-      const models=actor32&&speech.advanced(treatment)?[await (resonance33&&speech.resonant(treatment)?speech:SpindleActor32).provenance(take.state.epochs)]:wave30?(mode==="Classic"?[]:mode==="Natural"||(!take.batch&&!take.state.values.waveform)?
+      const models=actor32&&speech.advanced(treatment)?[await (resonance33&&speech.resonant(treatment)?(phrasing34&&!take.batch&&!take.metrics.model34&&!take.metrics.model35?SpindleResonance33:speech):SpindleActor32).provenance(take.state.epochs)]:wave30?(mode==="Classic"?[]:mode==="Natural"||(!take.batch&&!take.state.values.waveform)?
         (take.batch||take.state.values.refine?[await SpindleVoice29.provenance(take.state.epochs)]:[]):[await (treatment==="Original"?SpindleWaveform:SpindlePurity).provenance(take.state.epochs)]):null;
+      if(clarity35&&!take.batch&&models[0]){
+        if(!take.metrics.model35)delete models[0].clarity35;
+        if(!take.metrics.model34)delete models[0].performance34;
+      }
       const record={registerSha256,engine:sourceName,version:modern?version+".0":reg.version,registerVersion:reg.version,sourceId:source.id,policy:source.use,reviewDate:reg.reviewed,
         textBasis:take.batch?"Original built-in lines":"User confirmed input rights",reviewConfirmed:true,
         format:"mono, signed 16-bit little endian",sampleRate:24000,pcmSha256:take.hash,metrics,
@@ -356,7 +376,7 @@
       const name=(take.batch?"practice-":strict?"independent-":"kokoro-")+take.hash.slice(0,10);
       if(report)json(record,name+".json");
       else wave.download(wave.wav(take.samples,"Story Spindle "+version+" · "+sourceName+" · "+(take.batch?"Generated practice set":take.state.voice)+
-        "\nPCM SHA-256 "+take.hash+"\n"+(wave30?"Independent speech · "+mode+(treatment?" · "+treatment:"")+" · "+(models.length?"checkpoint "+take.state.epochs:"numerical synthesis"):latest?"Independent synthetic speech. Plans 28.1 and 29.1 · checkpoint "+take.state.epochs:neural?"Independent synthetic speech. Original plans 28.1 · checkpoint "+take.state.epochs:strict?"Synthetic speech created without a recording or model.":notice)),name+".wav");
+        "\nPCM SHA-256 "+take.hash+"\n"+(wave30?"Independent speech · "+mode+(treatment?" · "+treatment:"")+(clarity35?" · "+(take.batch?"Natural Speech":take.state.direction.reconstruction):"")+" · "+(models.length?"checkpoint "+take.state.epochs:"numerical synthesis"):latest?"Independent synthetic speech. Plans 28.1 and 29.1 · checkpoint "+take.state.epochs:neural?"Independent synthetic speech. Original plans 28.1 · checkpoint "+take.state.epochs:strict?"Synthetic speech created without a recording or model.":notice)),name+".wav");
       message("Verified. "+(report?"Source report":"WAV with source notice")+" prepared for download.");
     }catch(e){if(id===job)message(e.message,true);}
     finally{if(id===job){busy=false;buttons();bridge?.close();}}

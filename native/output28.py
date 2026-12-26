@@ -13,13 +13,15 @@ import uuid
 import wave
 
 if __name__=="<run_path>":
-    # The loopback Studio server loads only these two modules by absolute path.
+    # Load the local policy and voice modules by absolute path.
     import runpy
     from types import SimpleNamespace
+    library40=SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("library40.py"))))
     policy=runpy.run_path(str(Path(__file__).with_name("verified26.py")))
     verified26=SimpleNamespace(**{name:policy[name] for name in ("registry","notice","handle")})
 else:
     import verified26
+    import library40
 
 DATA = Path(os.environ.get("STORY_READER_HOME", Path(os.environ["LOCALAPPDATA"])/"StorySpindleReader"))
 DEFAULT = Path(os.environ.get("STORY_READER_EXPORTS", Path.home()/"Music"/"Story Spindle Reader"))
@@ -97,12 +99,34 @@ def token(path):
 
 
 class Writer:
-    def __init__(self,req):
+    def __init__(self,req,python=None):
+        self.python=python
+        self.worker=None
+        req = req.copy()
+        self.scope="private"
+        self.cast=None
+        self.directed=False
+        self.reviews={}
+        if req.get("source")=="piper40":
+            self.scope=req.pop("scope41","private")
+            self.cast=req.pop("cast41",None)
+            self.directed=req.pop("directed41",False)
+            if self.scope not in ("private","commercial","publication") or type(self.directed)!=bool:
+                raise ValueError("Invalid intended use.")
+            if self.scope=="private":
+                if req.pop("privateOnly",None) is not True:raise ValueError("Confirm private local use for Piper.")
+            elif req.pop("reviewed41",None) is not True or not self.cast:
+                raise ValueError("Review all cast rights and scope before export.")
+            if self.cast is not None:
+                if not isinstance(self.cast,list) or not 1<=len(self.cast)<=50 or not all(isinstance(k,str) for k in self.cast):
+                    raise ValueError("Invalid cast.")
+                self.cast=set(self.cast)
+                self.reviews={k:library40.authorize(k,self.scope,self.directed,True) for k in self.cast}
         self.audio=None
         self.temp=None
         if set(req)!={"op","name","format","approved","source","key"} or req["approved"] is not True:
             raise ValueError("Confirm the source and intended use.")
-        if req["format"] not in FORMATS or req["source"] not in ("independent","kokoro"):
+        if req["format"] not in FORMATS or req["source"] not in ("independent","kokoro","piper40"):
             raise ValueError("Unsupported audio source or format.")
         self.folder=ensure(destination())
         if token(self.folder)!=req["key"]:
@@ -118,39 +142,70 @@ class Writer:
         self.temp=tempfile.TemporaryDirectory(prefix="spindle-export-")
         self.wav=Path(self.temp.name)/"track.wav"
         self.audio=wave.open(str(self.wav),"wb")
-        self.audio.setparams((1,2,24000,0,"NONE",""))
+        self.audio.setparams((1,2,library40.RATE if self.source=="piper40" else 24000,0,"NONE",""))
 
     def append(self,req,standard):
         if not self.audio:raise ValueError("No active export.")
-        if self.source=="independent":
+        if self.source=="piper40":
+            if set(req)!={"op","index","voice","text","speed","cue"} or req["op"]!="part28" or req["index"]!=self.count:
+                raise ValueError("Invalid library passage.")
+            key=req["voice"]
+            if self.cast is not None:
+                if key not in self.cast or (req["cue"]!="Original" and not self.directed):
+                    raise ValueError("Voice or direction outside reviewed cast.")
+                if library40.authorize(key,self.scope,self.directed)!=self.reviews[key]:
+                    raise ValueError("Rights changed. Recheck the cast.")
+            request=dict(op="speak40",approved=True,privateOnly=True,voice=req["voice"],
+                         text=req["text"],speed=req["speed"],cue=req["cue"])
+            library40.validate(request)
+            if self.python and not self.worker:self.worker=library40.Worker(self.python)
+            audio=self.worker.speak(request) if self.worker else library40.render(request)
+            with wave.open(io.BytesIO(audio),"rb") as part:
+                data=part.readframes(part.getnframes())
+            if self.count:
+                gap=library40.CUES[req["cue"]][2] or .1
+                data=bytes(2*round(library40.RATE*gap))+data
+            self.stock.add(req["voice"])
+            self.controls.add(f'{req["voice"]} · {req["cue"]} · {req["speed"]}x')
+        elif self.source=="independent":
             fields={"op","pcm","engine","voice","epochs","index"}
-            if req.get("engine") in ("3.1","3.2","3.3"):
+            if req.get("engine") in ("3.1","3.2","3.3","3.4","3.5"):
                 fields.add("treatment")
                 allowed=("Original","Clean","Studio Clean")
-                if req["engine"] in ("3.2","3.3") and req.get("mode") in ("Neural","Neural Master"):
+                if req["engine"] in ("3.2","3.3","3.4","3.5") and req.get("mode") in ("Neural","Neural Master"):
                     allowed+=("Neural Natural","Neural Studio")
-                    if req["engine"]=="3.3":
+                    if req["engine"] in ("3.3","3.4","3.5"):
                         allowed+=("Smooth Resonance","Natural Resonance","Studio Resonance")
                 if req.get("treatment") not in allowed:
                     raise ValueError("Unknown acoustic treatment.")
-            if req.get("engine") in ("3.0","3.1","3.2","3.3"):
+            if req.get("engine") in ("3.0","3.1","3.2","3.3","3.4","3.5"):
                 fields.add("mode")
                 if req.get("mode") not in ("Classic","Natural","Neural","Neural Master"):
                     raise ValueError("Unknown waveform mode.")
+            if req.get("engine") in ("3.4","3.5"):
+                fields.add("director")
+                if req.get("director") not in ("Auto","Manual","Off") or (req["director"]!="Off" and not req["treatment"].endswith(" Resonance")):
+                    raise ValueError("Invalid performance director.")
+            if req.get("engine")=="3.5":
+                fields.add("reconstruction")
+                if req.get("reconstruction") not in ("Legacy","Crystal Clear","Natural Speech","Audiobook Master") or (req["reconstruction"]!="Legacy" and not req["treatment"].endswith(" Resonance")):
+                    raise ValueError("Invalid acoustic reconstruction.")
             if set(req)!=fields or req["index"]!=self.count:
                 raise ValueError("Invalid audio block or sequence.")
             engine=req["engine"]
             voices=("Reed","Fern","Flint","Wren")
-            if engine in ("2.9","3.0","3.1","3.2","3.3"):
+            if engine in ("2.9","3.0","3.1","3.2","3.3","3.4","3.5"):
                 voices+=("Rowan","Elowen","Sterling","Marlowe","Finn","Mae","Hudson","Adelaide")
-            if engine not in ("2.6","2.7","2.8","2.9","3.0","3.1","3.2","3.3") or req["voice"] not in voices:
+            if engine not in ("2.6","2.7","2.8","2.9","3.0","3.1","3.2","3.3","3.4","3.5") or req["voice"] not in voices:
                 raise ValueError("Unknown independent voice.")
             n=req["epochs"]
-            if type(n)!=int or not (4<=n<=32 if engine in ("3.0","3.1","3.2","3.3") else 1<=n<=32 if engine in ("2.8","2.9") else n==0):
+            if type(n)!=int or not (4<=n<=32 if engine in ("3.0","3.1","3.2","3.3","3.4","3.5") else 1<=n<=32 if engine in ("2.8","2.9") else n==0):
                 raise ValueError("Invalid training checkpoint.")
-            mode=" "+req["mode"] if engine in ("3.0","3.1","3.2","3.3") else ""
-            if engine in ("3.1","3.2","3.3"):
+            mode=" "+req["mode"] if engine in ("3.0","3.1","3.2","3.3","3.4","3.5") else ""
+            if engine in ("3.1","3.2","3.3","3.4","3.5"):
                 mode+=" / "+req["treatment"]
+            if engine in ("3.4","3.5"):mode+=" / "+req["director"]
+            if engine=="3.5":mode+=" / "+req["reconstruction"]
             self.controls.add(engine+mode+" "+req["voice"]+(" / epochs "+str(n) if n else ""))
             data=base64.b64decode(req["pcm"],validate=True)
             if not data or len(data)%2 or len(data)>90000:raise ValueError("Invalid audio block.")
@@ -179,19 +234,25 @@ class Writer:
         if destination()!=self.folder:raise ValueError("Export folder changed during rendering.")
         ensure(self.folder)
         registered=verified26.registry()
-        if self.source=="kokoro":
+        if self.source=="piper40":
+            credit=library40.notice(self.stock,self.controls,self.scope)
+        elif self.source=="kokoro":
             credit=verified26.notice(self.stock)
         else:
             credit="Independent numerical speech. No voice recordings or third-party speech weights.\n"+"\n".join(sorted(self.controls))
-            if any(line.startswith("3.3 Neural") and " Resonance " in line for line in self.controls):
+            if any(line.startswith("3.5 Neural") and " Resonance / " in line and " / Legacy " not in line for line in self.controls):
+                credit+="\nIndependent acoustic reconstruction 3.5. Numerical glottal network independent-35.1."
+            if any(line.startswith(("3.4 Neural","3.5 Neural")) and " Resonance / Off " not in line and " Resonance / " in line for line in self.controls):
+                credit+="\nIndependent natural phrasing 3.4. Original numerical dialogue exercises, controller independent-34.1."
+            if any(line.startswith(("3.3 Neural","3.4 Neural","3.5 Neural")) and " Resonance " in line for line in self.controls):
                 credit+="\nIndependent natural resonance 3.3. Procedural acoustic and excitation models independent-33.1."
-            if any(line.startswith(("3.2 Neural","3.3 Neural")) and " / Neural " in line for line in self.controls):
+            if any(line.startswith(("3.2 Neural","3.3 Neural","3.4 Neural","3.5 Neural")) and " / Neural " in line for line in self.controls):
                 credit+="\nIndependent neural voices 3.2. Procedural acoustic and excitation models independent-32.1."
-            if any(line.startswith(("3.1 Neural","3.2 Neural","3.3 Neural")) and " / Original " not in line for line in self.controls):
+            if any(line.startswith(("3.1 Neural","3.2 Neural","3.3 Neural","3.4 Neural","3.5 Neural")) and " / Original " not in line for line in self.controls):
                 credit+="\nAcoustic restoration 3.1. Procedural sources 28.1, 29.1 and waveform-31.1."
-            if any(line.startswith(("3.1 Natural","3.2 Natural","3.3 Natural")) for line in self.controls):
+            if any(line.startswith(("3.1 Natural","3.2 Natural","3.3 Natural","3.4 Natural","3.5 Natural")) for line in self.controls):
                 credit+="\nIndependent natural voice. Procedural sources 28.1 and 29.1."
-            if any(line.startswith("3.0 Neural") or (line.startswith(("3.1 Neural","3.2 Neural","3.3 Neural")) and " / Original " in line) for line in self.controls):
+            if any(line.startswith("3.0 Neural") or (line.startswith(("3.1 Neural","3.2 Neural","3.3 Neural","3.4 Neural","3.5 Neural")) and " / Original " in line) for line in self.controls):
                 credit+="\nIndependent waveform synthesis 3.0. Procedural sources 28.1, 29.1 and waveform-30.1."
             if any(line.startswith("2.9") for line in self.controls):
                 credit+="\nIndependent Natural Voice 2.9. Original synthetic plans 28.1 and 29.1."
@@ -209,6 +270,10 @@ class Writer:
             result=subprocess.run([ff,"-nostdin","-loglevel","error","-i",str(self.wav),"-ac","1",*options,str(chosen)],
               creationflags=subprocess.CREATE_NO_WINDOW,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             if result.returncode or not chosen.is_file():raise ValueError("Local encoding failed. Check the format and disk space.")
+        if self.source=="piper40" and self.cast is not None:
+            for key in self.cast:
+                if library40.authorize(key,self.scope,self.directed,True)!=self.reviews[key]:
+                    raise ValueError("Permissions changed before final write.")
         suffix=uuid.uuid4().hex[:10]
         path=self.folder/("SS - "+self.name+" - "+suffix+chosen.suffix)
         notice=path.with_suffix(".credits.txt")
@@ -228,6 +293,8 @@ class Writer:
         return {"path":str(path),"credits":str(notice)}
 
     def close(self):
+        if self.worker:self.worker.close()
+        self.worker=None
         if self.audio:self.audio.close()
         self.audio=None
         if self.temp:self.temp.cleanup()
@@ -258,6 +325,16 @@ def _expire(key):
 def studio_request(req,python=None):
     if not isinstance(req,dict):raise ValueError("Invalid request.")
     op=req.get("op")
+    if req=={"op":"catalogue41"}:return library40.rights.catalogue()
+    if req=={"op":"library40"}:return library40.status()
+    if op=="speak40":
+        library40.validate(req)
+        worker=library40.Worker(python) if python else None
+        try:
+            wav=worker.speak(req) if worker else library40.render(req)
+            return {"wav":base64.b64encode(wav).decode()}
+        finally:
+            if worker:worker.close()
     if op=="folder28":
         if req=={"op":"folder28","action":"choose"} and python:
             res=subprocess.run([str(python),"-B",str(Path(__file__).resolve()),"--choose"],
@@ -266,10 +343,10 @@ def studio_request(req,python=None):
             return json.loads(res.stdout)
         return folder_action(req)
     with _lock:
-        if op=="start28" and req.get("source")=="independent":
+        if op=="start28" and req.get("source") in ("independent","piper40"):
             if len(_sessions)>=4:raise ValueError("Wait for other exports to finish.")
             key=uuid.uuid4().hex
-            _sessions[key]=[Writer(req),time.monotonic()]
+            _sessions[key]=[Writer(req,python),time.monotonic()]
             timer=threading.Timer(180,_expire,args=(key,))
             timer.daemon=True
             timer.start()

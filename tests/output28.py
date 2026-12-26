@@ -52,13 +52,22 @@ with tempfile.TemporaryDirectory() as d:
             resonance=dict(trial,engine="3.3",treatment="Studio Resonance")
             for extra in [dict(mode="Classic"),dict(voice="bm_george"),dict(epochs=2),dict(engine="3.2"),dict(treatment="Unverified")]:
                 blocked(lambda:writer.append(dict(resonance,**extra),None))
-            writer.append(candidate if fmt=="master" else resonance if fmt=="mp3-320" else clean if fmt.startswith("mp3") else trial,None)
+            phrasing=dict(resonance,engine="3.4",director="Auto")
+            for extra in [dict(director="unknown"),dict(treatment="Original"),dict(voice="bm_george"),dict(recording="x"),dict(text="x")]:
+                blocked(lambda:writer.append(dict(phrasing,**extra),None))
+            clarity=dict(phrasing,engine="3.5",reconstruction="Crystal Clear")
+            blocked(lambda:writer.append(dict(phrasing,engine="3.5"),None))
+            for extra in [dict(reconstruction="unknown"),dict(treatment="Original"),dict(voice="bm_george"),dict(recording="x"),dict(text="x")]:
+                blocked(lambda:writer.append(dict(clarity,**extra),None))
+            writer.append(candidate if fmt=="master" else resonance if fmt=="mp3-320" else clean if fmt.startswith("mp3") else clarity,None)
             emitted=writer.finish(dict(op="finish28",count=1))
             p=Path(emitted["path"])
             assert p.parent.samefile(dest) and "Independent" in Path(emitted["credits"]).read_text("utf8")
             if fmt=="master":assert "3.0 Neural Master Rowan" in Path(emitted["credits"]).read_text("utf8")
             if fmt=="wav":
-                assert "independent-32.1" in Path(emitted["credits"]).read_text("utf8")
+                credits=Path(emitted["credits"]).read_text("utf8")
+                for tag in ["independent-33.1","independent-34.1","independent-35.1","Crystal Clear"]:
+                    assert tag in credits,tag
             if fmt.startswith("mp3"):
                 credits=Path(emitted["credits"]).read_text("utf8")
                 if fmt=="mp3-320":

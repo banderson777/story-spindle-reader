@@ -7,11 +7,14 @@ const {pathToFileURL}=require("node:url");
 const home=fs.mkdtempSync(path.join(os.tmpdir(),"spindle28-"));
 const env={...process.env,STORY_READER_EXPORTS:home,STORY_READER_HOME:home,STORY_SPINDLE_DATA:path.join(home,"movie")};
 const py=path.join(process.env.USERPROFILE,".cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe");
-const resonance33=process.argv.includes("--resonance33");
+const library40=process.argv.includes("--library40");
+const clarity35=library40||process.argv.includes("--clarity35");
+const phrasing34=clarity35||process.argv.includes("--phrasing34");
+const resonance33=phrasing34||process.argv.includes("--resonance33");
 const actor32=resonance33||process.argv.includes("--actor32");
 const purity=actor32||process.argv.includes("--purity");
 const wave30=purity||process.argv.includes("--waveform");
-const out=path.resolve(resonance33?".test-output/performance33":actor32?".test-output/performance32":purity?".test-output/performance31":wave30?".test-output/performance30":process.argv.includes("--voice29")?".test-output/performance29":".test-output/performance28");
+const out=path.resolve(clarity35?".test-output/performance35":phrasing34?".test-output/performance34":resonance33?".test-output/performance33":actor32?".test-output/performance32":purity?".test-output/performance31":wave30?".test-output/performance30":process.argv.includes("--voice29")?".test-output/performance29":".test-output/performance28");
 fs.mkdirSync(out,{recursive:true});
 const ext=path.resolve("extension"),endpoint="chrome-extension://hbenipmjlicigogaplhbikijghdnaobi/";
 const errors=[];
@@ -29,20 +32,25 @@ async function wait(p){
 
 let design;
 const latest=wave30||process.argv.includes("--voice29");
-const enginePage=resonance33?"voice33":actor32?"voice32":purity?"voice31":wave30?"voice30":latest?"voice29":"neural";
+const enginePage=clarity35?"voice35":phrasing34?"voice34":resonance33?"voice33":actor32?"voice32":purity?"voice31":wave30?"voice30":latest?"voice29":"neural";
 async function test(url,licensed=false){
   const p=await ctx.newPage(),requests=[];
   p.setDefaultTimeout(18000);
   p.on("request",r=>requests.push(r.url()));
   await p.goto(url+(licensed?"compare27":enginePage)+".html");
   const $=s=>p.locator(s);
-  const heard=async n=>{
+  const heard=async (n,transcribe=false)=>{
     await p.waitForFunction(()=>document.querySelector("#listen button")||document.querySelector("#labStatus").textContent.includes("Error"),null,{timeout:60000}).catch(async e=>{throw Error(e.message+await p.innerText("#labStatus"));});
     assert.equal(await $("#listen button").count(),n);
     assert.ok(await p.isDisabled("#reveal"));
     for(let i=0;i<n;i++){
       const b=$("#listen button").nth(i);await b.click();
       await b.locator("strong",{hasText:"Heard"}).waitFor();
+      if(transcribe){
+        assert.ok(await p.isDisabled("#reveal"));
+        await p.fill("#heard35","testsecret");
+        await p.click("#lock35");
+      }
       if(!i)await $("#ratings select").first().selectOption("4");
       if(latest&&!licensed)await $("#ratings select").nth(1).selectOption(i?"4":"5");
     }
@@ -65,7 +73,7 @@ async function test(url,licensed=false){
     assert.ok(!JSON.stringify(report).includes("Hello."));
     assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.includes("tuning")).length),0);
   }else{
-    assert.equal(await $("#controls input").count(),resonance33?116:actor32?100:wave30?84:latest?68:52);
+    assert.equal(await $("#controls input").count(),phrasing34?132:resonance33?116:actor32?100:wave30?84:latest?68:52);
     assert.equal(await $("#effects input").count(),20);
     assert.ok(await p.isDisabled("#prepare"));assert.ok(await p.isDisabled("#render"));
     if(purity)assert.equal(await p.inputValue("#treatment"),resonance33?"Natural Resonance":actor32?"Neural Natural":"Clean");
@@ -80,6 +88,18 @@ async function test(url,licensed=false){
         await p.selectOption("#treatment",resonance33?"Studio Resonance":actor32?"Neural Studio":"Clean");
       }
       await p.selectOption("#voice",actor32?"Rowan":"Elowen");
+      if(phrasing34){
+        assert.equal(await p.inputValue("#director34"),"Off");
+        await p.selectOption("#director34","Auto");
+        if(clarity35)await p.selectOption("#reconstruction35","Natural Speech");
+        assert.ok(await p.isEnabled("#v-connected34"));
+        await p.fill("#words","I read it yesterday. I will read it tomorrow.");
+        await p.click("#dictionary summary");
+        await p.getByRole("button",{name:"read#2 · R IY D"}).click();
+        assert.equal(await p.inputValue("#rules"),"read#2 = R IY D");
+        await p.fill("#rules","");await p.fill("#words","Hello.");
+        await p.click("#dictionary summary");
+      }
       await p.click("#course summary");
     }
     await p.click("#train28");await p.waitForFunction(()=>document.querySelector("#epoch").textContent.startsWith("8 passes"));
@@ -98,13 +118,13 @@ async function test(url,licensed=false){
     await p.click("#clear28");
     await p.selectOption("#lead","Joy");await p.selectOption("#shade","Relief");await p.fill("#blend","30");
     design=await save(p,"saveDesign");
-    assert.equal(Object.keys(JSON.parse(design).values).length,resonance33?116:actor32?100:wave30?84:latest?68:52);
+    assert.equal(Object.keys(JSON.parse(design).values).length,phrasing34?132:resonance33?116:actor32?100:wave30?84:latest?68:52);
     await p.click("#reset");
     await p.setInputFiles("#loadDesign",{name:"new.json",mimeType:"application/json",buffer:design});
     await p.waitForFunction(()=>document.getElementById("lead").value==="Joy");
     await p.check("#consent");await p.click("#render");await wait(p);
     await p.check("#release");const report=JSON.parse(await save(p,"report")),wav=await save(p,"wav");
-    assert.equal(report.direction.blend,30);assert.equal(report.version,resonance33?"3.3.0":actor32?"3.2.0":purity?"3.1.0":wave30?"3.0.0":latest?"2.9.0":"2.8.0");
+    assert.equal(report.direction.blend,30);assert.equal(report.version,clarity35?"3.5.0":phrasing34?"3.4.0":resonance33?"3.3.0":actor32?"3.2.0":purity?"3.1.0":wave30?"3.0.0":latest?"2.9.0":"2.8.0");
     assert.equal(report.pcmSha256,crypto.createHash("sha256").update(wav.subarray(44,44+wav.readUInt32LE(40))).digest("hex"));
     assert.match(await p.innerText("#phrasing"),/Joy/);assert.equal(report.models[0].trainingFrames,wave30?9216:latest?5760:8192);
     if(wave30){
@@ -145,6 +165,24 @@ async function test(url,licensed=false){
     }
     if(actor32){
       if(resonance33){
+        if(phrasing34){
+          if(clarity35){
+            assert.equal(await p.inputValue("#session"),"trial35");
+            await p.click("#prepare");
+            const set=await heard(4);
+            assert.deepEqual(set.results.map(r=>r.name).sort(),["Audiobook Master","Crystal Clear","Legacy","Natural Speech"]);
+            await p.selectOption("#session","words35");
+            await p.click("#prepare");
+            const scores=await heard(4,true);
+            assert.ok(!JSON.stringify(scores).includes("testsecret"));
+            await p.selectOption("#session","trial34");
+          }
+          assert.equal(await p.inputValue("#session"),"trial34");
+          await p.click("#prepare");
+          const pair=await heard(2);
+          assert.deepEqual(pair.results.map(r=>r.name).sort(),["Natural phrasing 3.4","Resonance 3.3"]);
+          await p.selectOption("#session","trial33");
+        }
         assert.equal(await p.inputValue("#session"),"trial33");
         await p.click("#prepare");
         const five=await heard(5);
@@ -160,7 +198,7 @@ async function test(url,licensed=false){
     await p.click("#prepare");await heard(3);
     await p.check("#remember");await p.click("#prefer");
     assert.ok(await p.isEnabled("#applyPref"));assert.ok(await p.isDisabled("#wav"));
-    const pref=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),resonance33?"spindle.33.tuning.Rowan.Joy.0":actor32?"spindle.32.tuning.Rowan.Joy.0":purity?"spindle.31.tuning.Elowen.Joy.0":wave30?"spindle.30.tuning.Elowen.Joy.0":latest?"spindle.29.tuning.Elowen.Joy.0":"spindle.28.tuning.Fern.Joy");
+    const pref=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),clarity35?"spindle.35.tuning.Rowan.Joy.0":phrasing34?"spindle.34.tuning.Rowan.Joy.0":resonance33?"spindle.33.tuning.Rowan.Joy.0":actor32?"spindle.32.tuning.Rowan.Joy.0":purity?"spindle.31.tuning.Elowen.Joy.0":wave30?"spindle.30.tuning.Elowen.Joy.0":latest?"spindle.29.tuning.Elowen.Joy.0":"spindle.28.tuning.Fern.Joy");
     assert.equal(Object.keys(pref.values).length,latest?16:12);assert.deepEqual(Object.keys(pref).sort(),["count","values","weights"]);
     if(latest){
       await p.selectOption("#purpose29","7");assert.ok(await p.isDisabled("#applyPref"));
@@ -260,7 +298,7 @@ async function docs(){
   let x=await launch();
   assert.ok(!(await x.innerText("#extract")).includes("Skip me"));
   assert.match(await x.innerText("#summary"),/Strict/);
-  assert.match(await x.locator("#narrator option").first().innerText(),resonance33?/Rowan.*3\.3/:actor32?/Rowan.*3\.2/:purity?/Elowen.*3\.1/:wave30?/Elowen.*3\.0/:latest?/Elowen.*2\.9/:/2\.8/);
+  assert.match(await x.locator("#narrator option").first().innerText(),clarity35?/Rowan.*3\.5/:phrasing34?/Rowan.*3\.4/:resonance33?/Rowan.*3\.3/:actor32?/Rowan.*3\.2/:purity?/Elowen.*3\.1/:wave30?/Elowen.*3\.0/:latest?/Elowen.*2\.9/:/2\.8/);
   await x.click("#whole");await x.waitForFunction(()=>document.querySelector("#extract").textContent.includes("Skip me"));
   await x.selectOption("#range","custom");
   await x.fill("#chapterList","2");
@@ -279,7 +317,39 @@ async function docs(){
   const files=await saveAudio(x,2);
   assert.match(fs.readFileSync(files[1].replace(".mp3",".credits.txt"),"utf8"),/Wren/);
   await x.close();await page.bringToFront();
+  if(library40){
+    await click("Neural Library · UK & US");await waitFor("Private · Joe");
+    await waitFor("v6.1");
+    await page.screenshot({path:path.join(out,"reader40.png")});
+    const choice=(await cdp.send("Accessibility.getFullAXTree")).nodes.find(n=>n.role.value==="checkbox"&&n.name.value.includes("Private local"));
+    assert.ok(choice);await click(choice.name.value);await click("Play");await waitFor("Reading locally with Joe");
+    await waitFor("Pause");await page.waitForTimeout(1800);assert.ok(!/failed|unavailable|Missing/i.test(await tree()));
+    x=await launch();assert.match(await x.innerText("#summary"),/UK & US/);assert.equal(await x.inputValue("#scope41"),"private");
+    assert.equal(await x.inputValue("#narrator"),"joe");
+    await x.selectOption("#range","chapter");await x.selectOption("#chapter","1");
+    await x.selectOption("#format","wav");await x.check("#approve");
+    assert.ok(await x.isDisabled("#save"));await x.uncheck("#approve");await x.check("#private40");
+    const [wav]=await saveAudio(x,1);
+    assert.equal(fs.readFileSync(wav).readUInt32LE(24),22050);
+    assert.match(fs.readFileSync(wav.replace(".wav",".credits.txt"),"utf8"),/Joe · en_US/);
+    await x.close();await page.bringToFront();
+    console.log("Joe Docs reading and private 22.05 kHz export passed.");
+    if(process.argv.includes("--british41")){
+      await context.serviceWorkers()[0].evaluate(()=>chrome.storage.local.set({library40:true,voice40:"northern",mode40:"Original"}));
+      await page.reload();await page.evaluate(()=>setCursor(9));await open();
+      await waitFor("Private · Northern England");await waitFor("A quiet train");
+      await click(choice.name.value);await click("Play");await waitFor("Reading locally with Northern England");
+      await page.waitForTimeout(2300);assert.ok(!/failed|unavailable|Missing/i.test(await tree()));
+      x=await launch();assert.equal(await x.inputValue("#narrator"),"northern");
+      assert.ok(!(await x.innerText("#extract")).includes("Skip me"));
+      await x.selectOption("#scope41","commercial");
+      assert.match(await x.innerText("#permission41"),/Missing.*Northern/);
+      await x.close();await page.bringToFront();
+      console.log("British Reader selection, cursor playback and commercial export lock passed.");
+    }
+  }
   await click("Standard");await waitFor("Local Kokoro speech");
+  if(phrasing34){await page.close();console.log("Passed strict cursor, design, consent, independent exports and return to Standard.");return;}
   await page.evaluate(()=>setCursor(0,7));await open();await waitFor("SELECTION");
   x=await launch();assert.match(await x.innerText("#summary"),/Kokoro/);
   await x.selectOption("#format","mp3-192");
@@ -311,9 +381,12 @@ async function docs(){
   const [line]=await once(server.stdout,"data");
   const site=line.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0]+"/";
   if(studioOnly){
-    await test(site);await test(site,true);assert.deepEqual(errors,[]);return;
+    await test(site);if(!phrasing34)await test(site,true);assert.deepEqual(errors,[]);return;
   }
   await docs();
+  if(library40){
+    await require("./library40.cjs")(ctx,endpoint,site,out,saveAudio);
+  }
   const local=await ctx.newPage();
   await local.goto(site+"export28.html");
   await local.waitForFunction(()=>document.querySelector("#status")?.textContent.length>0);
@@ -330,7 +403,7 @@ async function docs(){
   await local.fill("#input28",script.flat().join("\n"));
   await local.click("#use28");
   if(latest){
-    await local.selectOption("#narrator",resonance33?"r33-2/Rowan":actor32?"studio32/Rowan":purity?"studio31/Rowan":wave30?"master30/Rowan":"2.9/Rowan");
+    await local.selectOption("#narrator",clarity35?"c35-2/Rowan":phrasing34?"3.4/Rowan":resonance33?"r33-2/Rowan":actor32?"studio32/Rowan":purity?"studio31/Rowan":wave30?"master30/Rowan":"2.9/Rowan");
     if(design){
       await local.setInputFiles("#import28",{name:"voice.json",mimeType:"application/json",buffer:design});
       await local.waitForFunction(()=>document.querySelector("#designNote").textContent.includes("choice"));
@@ -345,11 +418,12 @@ async function docs(){
   assert.deepEqual(await local.locator("#chapterNumbers .included").allTextContents(),
     ["Chapter 1","Chapter 2","Chapter 3","Chapter 6"]);
   // Compare the native encoder input for both formats to the intended passages.
-  const expected=await local.evaluate(async ([texts,latest,wave30,purity,actor32,resonance33])=>{
-    const pcm=texts.map(text=>SpindleWave.pcm16((resonance33?SpindleResonance33:actor32?SpindleActor32:purity?SpindlePurity:wave30?SpindleWaveform:latest?SpindleVoice29:SpindleNeural).render(text,latest?"Rowan":"Reed",{},"",1,resonance33?{mode:"Neural",treatment:"Studio Resonance"}:actor32?{mode:"Neural",treatment:"Neural Studio"}:purity?{mode:"Neural",treatment:"Studio Clean"}:wave30?{mode:"Neural Master"}:{},4).pcm));
+  const expected=await local.evaluate(async ([texts,latest,wave30,purity,actor32,resonance33,phrasing34,clarity35])=>{
+    const state={};
+    const pcm=texts.map(text=>SpindleWave.pcm16((clarity35?SpindleClarity35:phrasing34?SpindlePhrasing34:resonance33?SpindleResonance33:actor32?SpindleActor32:purity?SpindlePurity:wave30?SpindleWaveform:latest?SpindleVoice29:SpindleNeural).render(text,latest?"Rowan":"Reed",{},"",1,resonance33?{mode:"Neural",treatment:"Studio Resonance"}:actor32?{mode:"Neural",treatment:"Neural Studio"}:purity?{mode:"Neural",treatment:"Studio Clean"}:wave30?{mode:"Neural Master"}:{},4,phrasing34?state:undefined).pcm));
     const hash=await crypto.subtle.digest("SHA-256",await new Blob(pcm).arrayBuffer());
     return new Uint8Array(hash).toHex();
-  },[[script[0],script[1],script[2],script[5]].flat(),latest,wave30,purity,actor32,resonance33]);
+  },[[script[0],script[1],script[2],script[5]].flat(),latest,wave30,purity,actor32,resonance33,phrasing34,clarity35]);
   for(const format of ["wav","mp3-192"]){
     await local.selectOption("#format",format);
     const [file]=await saveAudio(local,1);
@@ -362,7 +436,7 @@ async function docs(){
   assert.ok(await local.isDisabled("#save"));
   console.log("Chapters 1-3, 6 passed for one WAV and one MP3 with exact input checks.");await local.close();
   if(!process.argv.includes("--exports")){
-    await test(pathToFileURL(ext).href+"/");await test(site);await test(site,true);
+    await test(pathToFileURL(ext).href+"/");await test(site);if(!phrasing34)await test(site,true);
   }
   assert.deepEqual(errors,[]);
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await ctx?.close();server?.kill();});

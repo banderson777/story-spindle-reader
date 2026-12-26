@@ -1,11 +1,11 @@
 // Checkpoints contain reproducible local training instructions, never imported weights.
 (()=>{
-  const resonance33=document.documentElement.dataset.engine==="resonance33";
+  const clarity35=document.documentElement.dataset.engine==="clarity35",phrasing34=clarity35||document.documentElement.dataset.engine==="phrasing34",resonance33=phrasing34||document.documentElement.dataset.engine==="resonance33";
   const actor32=resonance33||document.documentElement.dataset.engine==="actor32";
   const purity=actor32||document.documentElement.dataset.engine==="purity";
   const wave30=purity||document.documentElement.dataset.engine==="waveform";
-  const latest=wave30||document.documentElement.dataset.engine==="voice29",version=resonance33?"3.3":actor32?"3.2":purity?"3.1":wave30?"3.0":latest?"2.9":"2.8";
-  const key=resonance33?"spindle.controller.33":actor32?"spindle.controller.32":purity?"spindle.controller.31":wave30?"spindle.controller.30":latest?"spindle.controller.29":"spindle.controller.28",net=resonance33?globalThis.SpindleResonance33:actor32?globalThis.SpindleActor32:purity?globalThis.SpindlePurity:wave30?globalThis.SpindleWaveform:latest?SpindleVoice29:SpindleNeural,$=id=>document.getElementById(id);
+  const latest=wave30||document.documentElement.dataset.engine==="voice29",version=clarity35?"3.5":phrasing34?"3.4":resonance33?"3.3":actor32?"3.2":purity?"3.1":wave30?"3.0":latest?"2.9":"2.8";
+  const key=clarity35?"spindle.controller.35":phrasing34?"spindle.controller.34":resonance33?"spindle.controller.33":actor32?"spindle.controller.32":purity?"spindle.controller.31":wave30?"spindle.controller.30":latest?"spindle.controller.29":"spindle.controller.28",net=clarity35?globalThis.SpindleClarity35:phrasing34?globalThis.SpindlePhrasing34:resonance33?globalThis.SpindleResonance33:actor32?globalThis.SpindleActor32:purity?globalThis.SpindlePurity:wave30?globalThis.SpindleWaveform:latest?SpindleVoice29:SpindleNeural,$=id=>document.getElementById(id);
   let history=[4],changed,training=false,blocked=false;
   const note=s=>$("trainNote").textContent=s;
   function sync(busy=blocked){
