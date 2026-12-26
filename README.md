@@ -1,5 +1,15 @@
 # Story Spindle Reader 5.3.0 and Voice Designer 3.3
 
+## Disclaimer
+
+Note that this project has been wholly created by AI. AI can make mistakes, come to incorrect conclusions, have hallucinations, be poisoned with bad data, etc., and its results need human validation and verification. This platform is an experiment, and available for entertainment purposes only, and in no way claims to be accurate in its findings, uses, tests, evaluations, or in any other respect. Additionally, it may not be secure, and so should not be used to hold proprietary data. It may, perhaps, serve as a somewhat useful way to explore ideas, can be freely forked to create more useful platforms, etc. under the Apache 2.0 license. Use of any publicly available voices should be verified by users as openly available and adherence to any 3rd party licenses is the responsibility of each user.
+
+## License
+
+Story Spindle's original code and documentation are licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`). You may use, modify, fork and redistribute them under its terms. The software is provided “AS IS”, without warranties or conditions of any kind, subject to applicable law. The entertainment disclaimer describes the project's intended use and adds no restrictions to the license.
+
+Third-party software, voices, models, recordings and datasets retain their own licenses. The project license grants no rights to a performer's voice or identity. Before using or publishing audio, verify the applicable permissions, attribution requirements and commercial-use terms.
+
 > [!WARNING]
 > **STRICT RULE — Never clone a human voice from the internet. Only live, locally recorded human voices may be cloned.**
 >
